@@ -1,6 +1,6 @@
 import pytest
 
-from lisp.core.dicttree import DictNode, DictTreeError
+from lisp.core.collections.dicttree import DictNode, DictTreeError
 
 
 class TestDictNodeSetGet:
