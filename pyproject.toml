@@ -59,6 +59,7 @@ pytest-cov = "^5.0"
 pytest-qt = "^4.4"
 pytest-mock = "^3.14"
 pytest-timeout = "^2.3"
+pyqt5-stubs = "^5.15.6.0"
 
 [tool.poetry.scripts]
 linux-show-player = "lisp.main:main"
