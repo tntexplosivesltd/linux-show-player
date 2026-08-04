@@ -16,17 +16,19 @@
 # along with Linux Show Player.  If not, see <http://www.gnu.org/licenses/>.
 
 import logging
+from dataclasses import dataclass
+from functools import partial
+from typing import Type
 
 from PyQt5.QtCore import (
-    pyqtSignal,
-    Qt,
+    QT_TRANSLATE_NOOP,
     QDataStream,
     QEvent,
     QIODevice,
     QPoint,
     QRect,
-    QT_TRANSLATE_NOOP,
-    QTimer,
+    Qt,
+    pyqtSignal,
 )
 from PyQt5.QtGui import (
     QBrush,
@@ -36,39 +38,54 @@ from PyQt5.QtGui import (
     QPainter,
     QPen,
 )
-from PyQt5.QtWidgets import QToolTip, QTreeWidget, QHeaderView, QTreeWidgetItem
+from PyQt5.QtWidgets import (
+    QHeaderView,
+    QMenu,
+    QToolTip,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QWidget,
+)
 
 from lisp.application import Application
 from lisp.core.signal import Connection
 from lisp.backend import get_backend
-from lisp.command.model import ModelMoveItemsCommand, ModelInsertItemsCommand
+from lisp.command.model import ModelInsertItemsCommand, ModelMoveItemsCommand
+from lisp.core.util import subdict
 from lisp.cues.cue import CueState
 from lisp.plugins.action_cues.group_cue import GroupCue
-from lisp.core.util import subdict
 from lisp.plugins.list_layout.list_widgets import (
-    CueStatusIcons,
     CueNumberWidget,
-    NameWidget,
-    PreWaitWidget,
+    CueStatusIcons,
     CueTimeWidget,
+    IndexWidget,
+    NameWidget,
     NextActionIcon,
     PostWaitWidget,
-    IndexWidget,
+    PreWaitWidget,
 )
 from lisp.ui import themes
 from lisp.ui.themes import cue_background_hex, cue_color_alpha
-from lisp.ui.ui_utils import translate, css_to_dict, dict_to_css
+from lisp.ui.ui_utils import css_to_dict, dict_to_css, translate
 
 logger = logging.getLogger(__name__)
 
 
+@dataclass
 class ListColumn:
-    def __init__(self, name, widget, resize=None, width=None, visible=True):
-        self.baseName = name
-        self.widget = widget
-        self.resize = resize
-        self.width = width
-        self.visible = visible
+    id: str
+    baseName: str
+    widget: Type[QWidget]
+    resize: QHeaderView.ResizeMode | None = None
+    width: int | None = None
+    canHide: bool = True
+    hideName: bool = False
+
+    def headerText(self):
+        if self.hideName:
+            return ""
+
+        return self.name
 
     @property
     def name(self):
@@ -89,36 +106,65 @@ class CueListView(QTreeWidget):
     contextMenuInvoked = pyqtSignal(QContextMenuEvent)
     standbyChanged = pyqtSignal(int)
 
-    # TODO: add ability to show/hide
-    # TODO: implement columns (cue-type / target / etc..)
     COLUMNS = [
-        # Status-icon column is sized manually by
-        # _resize_status_column() — Qt's ResizeToContents
-        # ignores the per-row indent and branch gutter on
-        # column 0, so we compute the width ourselves to keep
-        # icons visible at any nesting depth.
-        ListColumn("", CueStatusIcons, QHeaderView.Fixed),
-        ListColumn("#", IndexWidget, QHeaderView.ResizeToContents),
+        # The status column must stay first (logical AND visual 0):
+        # the tree indent/branch gutter is drawn in the first visual
+        # column, and the pre-arm dots and group outlines are painted
+        # at offsets from the row's left edge. It is sized manually
+        # by _resize_status_column() — Qt's ResizeToContents ignores
+        # the per-row indent and branch gutter, so we compute the
+        # width ourselves to keep icons visible at any nesting depth.
         ListColumn(
+            "status",
+            QT_TRANSLATE_NOOP("ListLayoutHeader", "Cue Status"),
+            CueStatusIcons,
+            resize=QHeaderView.Fixed,
+            hideName=True,
+            canHide=False,
+        ),
+        ListColumn(
+            "cue_index",
+            "#",
+            IndexWidget,
+            resize=QHeaderView.ResizeToContents,
+        ),
+        ListColumn(
+            "cue_number",
             QT_TRANSLATE_NOOP("ListLayoutHeader", "Q#"),
             CueNumberWidget,
-            QHeaderView.ResizeToContents,
+            resize=QHeaderView.ResizeToContents,
         ),
         ListColumn(
+            "name",
             QT_TRANSLATE_NOOP("ListLayoutHeader", "Cue"),
             NameWidget,
-            QHeaderView.Stretch,
+            resize=QHeaderView.Stretch,
+            canHide=False,
         ),
         ListColumn(
-            QT_TRANSLATE_NOOP("ListLayoutHeader", "Pre wait"), PreWaitWidget
+            "pre_wait_time",
+            QT_TRANSLATE_NOOP("ListLayoutHeader", "Pre wait"),
+            PreWaitWidget,
         ),
         ListColumn(
-            QT_TRANSLATE_NOOP("ListLayoutHeader", "Action"), CueTimeWidget
+            "action_time",
+            QT_TRANSLATE_NOOP("ListLayoutHeader", "Action"),
+            CueTimeWidget,
+            canHide=False,
         ),
         ListColumn(
-            QT_TRANSLATE_NOOP("ListLayoutHeader", "Post wait"), PostWaitWidget
+            "post_wait_time",
+            QT_TRANSLATE_NOOP("ListLayoutHeader", "Post wait"),
+            PostWaitWidget,
         ),
-        ListColumn("", NextActionIcon, QHeaderView.Fixed, width=18),
+        ListColumn(
+            "next_action",
+            QT_TRANSLATE_NOOP("ListLayoutHeader", "Next Action"),
+            NextActionIcon,
+            resize=QHeaderView.Fixed,
+            width=18,
+            hideName=True,
+        ),
     ]
 
     ITEM_DEFAULT_BG = QBrush(Qt.transparent)
@@ -169,16 +215,28 @@ class CueListView(QTreeWidget):
                 "indicator dots disabled"
             )
 
-        # Setup the columns headers
-        self.setHeaderLabels((c.name for c in CueListView.COLUMNS))
+        # Create context menu for column headers
+        self.columnMenu = QMenu()
+
+        # Columns headers setup
+        self.setColumnCount(len(CueListView.COLUMNS))
+
         for i, column in enumerate(CueListView.COLUMNS):
+            self.headerItem().setText(i, column.headerText())
+
             if column.resize is not None:
                 self.header().setSectionResizeMode(i, column.resize)
             if column.width is not None:
                 self.setColumnWidth(i, column.width)
 
-        self.header().setDragEnabled(False)
+        self.header().setDragEnabled(True)
+        self.header().setSectionsMovable(True)
+        # Keep the status column (logical 0) pinned at visual 0; Qt
+        # also refuses to drop another section in front of it.
+        self.header().setFirstSectionMovable(False)
         self.header().setStretchLastSection(False)
+        self.header().setContextMenuPolicy(Qt.CustomContextMenu)
+        self.header().customContextMenuRequested.connect(self.__openHeaderMenu)
 
         self.setDragDropMode(self.InternalMove)
 
@@ -283,10 +341,6 @@ class CueListView(QTreeWidget):
             or not self.selectionMode() == QTreeWidget.NoSelection
         ):
             super().mousePressEvent(event)
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        self.updateHeadersSizes()
 
     def _on_armed_set_changed(self):
         """Repaint viewport when the pre-arm set changes."""
@@ -407,25 +461,35 @@ class CueListView(QTreeWidget):
         else:
             self.standbyChanged.emit(self.cueIndexOf(current))
 
-    def updateHeadersSizes(self):
-        """Some hack to have "stretchable" columns with a minimum size
-
-        NOTE: this currently works properly with only one "stretchable" column
-        """
+    def columnOrder(self):
+        """Return the column ids in the current visual order."""
         header = self.header()
-        for i, column in enumerate(CueListView.COLUMNS):
-            if column.resize == QHeaderView.Stretch:
-                # Make the header calculate the content size
-                header.setSectionResizeMode(i, QHeaderView.ResizeToContents)
-                contentWidth = header.sectionSize(i)
 
-                # Make the header calculate the stretched size
-                header.setSectionResizeMode(i, QHeaderView.Stretch)
-                stretchWidth = header.sectionSize(i)
+        return [
+            CueListView.COLUMNS[header.logicalIndex(visual)].id
+            for visual in range(self.columnCount())
+        ]
 
-                # Set the maximum size as fixed size for the section
-                header.setSectionResizeMode(i, QHeaderView.Fixed)
-                header.resizeSection(i, max(contentWidth, stretchWidth))
+    def setColumnOrder(self, order):
+        """Reorder the columns using a list of column ids."""
+        header = self.header()
+        idToLogical = {
+            column.id: i for i, column in enumerate(CueListView.COLUMNS)
+        }
+
+        # Drop unknown ids (e.g. a column from a newer/other build) *before*
+        # enumerating, so they don't leave gaps in the target positions,
+        # and force the status column first — see COLUMNS.
+        status_id = CueListView.COLUMNS[0].id
+        order = [status_id] + [
+            id for id in order if id in idToLogical and id != status_id
+        ]
+
+        for index, id in enumerate(order):
+            logical = idToLogical[id]
+            current = header.logicalIndex(index)
+            if current != logical:
+                header.moveSection(header.visualIndex(logical), index)
 
     def cueItemAt(self, index):
         """Return the QTreeWidgetItem for a flat model index.
@@ -535,7 +599,7 @@ class CueListView(QTreeWidget):
             if self.selectionMode() == QTreeWidget.NoSelection:
                 # Ensure the current item is in the middle of the viewport.
                 # This is skipped in "selection-mode" otherwise it creates
-                # confusion during drang&drop operations
+                # confusion during drag&drop operations
                 self.scrollToItem(current, QTreeWidget.PositionAtCenter)
             elif not self.selectedIndexes():
                 current.setSelected(True)
@@ -688,8 +752,6 @@ class CueListView(QTreeWidget):
             # is negligible at realistic session sizes.
             for item in self._iter_all_items():
                 self.__updateItemStyle(item)
-        if property_name == "name":
-            QTimer.singleShot(1, self.updateHeadersSizes)
         if property_name == "group_id":
             self.__cueGroupChanged(cue)
             # Re-style every row — the moved cue's effective
@@ -979,3 +1041,22 @@ class CueListView(QTreeWidget):
             self.__scrollRangeGuard = True
             self.verticalScrollBar().setMaximum(max_ + 1)
             self.__scrollRangeGuard = False
+
+    def __toggleColumn(self, checked, index):
+        if checked:
+            self.showColumn(index)
+        else:
+            self.hideColumn(index)
+
+    def __openHeaderMenu(self, position):
+        for index, column in enumerate(CueListView.COLUMNS):
+            if column.canHide:
+                toggleAction = self.columnMenu.addAction(column.name)
+                toggleAction.setCheckable(True)
+                toggleAction.setChecked(not self.isColumnHidden(index))
+                toggleAction.triggered.connect(
+                    partial(self.__toggleColumn, index=index)
+                )
+
+        self.columnMenu.exec(self.header().mapToGlobal(position))
+        self.columnMenu.clear()
