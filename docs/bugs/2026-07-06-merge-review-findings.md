@@ -11,9 +11,9 @@ Generated 2026-07-06 from a 3-agent QA / security / code-review panel run over a
 |---|---:|
 | Critical | 1 |
 | High | 36 |
-| Medium | 78 |
-| Low | 110 |
-| **Total** | **225** |
+| Medium | 80 |
+| Low | 114 |
+| **Total** | **231** |
 
 _Also: 8 finding(s) already fixed on master, 1 not-applicable — see appendix._
 
@@ -134,7 +134,7 @@ _Also: 8 finding(s) already fixed on master, 1 not-applicable — see appendix._
   `Cue.start` (an `@async_function`) wraps the start in `try/finally` with no `except`. An exception from `__start__` (H35, a bad element, a plugin bug) unwinds out of the worker thread to stderr; the cue never reaches Running or Error, no `error` signal, no notification. On stage, GO simply does nothing.  
   _Fix:_ Catch exceptions around `__start__` (and the other `__*__` hooks), log them, and move the cue to Error with the `error` signal so the layout and notifications show it.  
 
-## Medium (78)
+## Medium (80)
 
 - [ ] **M1** · `lisp/plugins/test_harness/handlers.py:438` · _00bc9852 (qa)_ — **Unvalidated generic setattr with no unit test coverage**  
   handle_layout_set_property does `setattr(app.layout, name, value)` with no allowlist and no check that `name` actually names a known ProxyProperty (e.g. `volume_indicators_visible`). If a test passes a mistyped or non-existent property name, Python silently creates a new instance attribute instead of raising, and the…  
@@ -349,6 +349,9 @@ _Also: 8 finding(s) already fixed on master, 1 not-applicable — see appendix._
 - [ ] **M71** · `lisp/plugins/gst_backend/gst_media.py:208` · _f5f9f3f5 (code)_ — **prearm/disarm/reseek mutate the GStreamer pipeline without the __init_lock serialization used elsewhere**  
   disarm() calls set_state(NULL) and reseek()/prearm() call __seek()/set_state on the pipeline, all reachable from main-thread signal handlers, while play()/stop() run on worker threads (Cue.start is @async_function). None of these new methods take __init_lock, which docs/threading.md establishes as the guard against co…  
   _Fix:_ Serialize prearm/disarm/reseek against play/stop on the same GstMedia (reuse __init_lock or a dedicated pipeline lock), or guarantee all pipeline state transitions for a given media occur on a single thread. At minimum, re-check state under the lock immediately before each set_state/seek.
+- [ ] **M72** · `tests/plugins/list_layout/test_indicator_dot.py:255` · _found 2026-11-01 (video-compositor session)_ — **Unit suite intermittently segfaults in pytest-qt teardown after `TestTooltip::test_hover_inside_dot_shows_tooltip`**  
+  Running `poetry run pytest tests/plugins/list_layout/test_indicator_dot.py -q` alone on master `25123687` segfaulted (exit 139) 2 of 3 runs; the full `pytest tests/` run hits it intermittently too (~2 of 4 runs on the video-compositor branch, which does not touch list_layout). The crash is in `pytestqt/plugin.py:_process_events` during `pytest_runtest_teardown` right after the test PASSES — a Qt object deleted while queued events for it are still pending. `QToolTip.showText` is patched in the test, so the real tooltip is not the trigger; suspects are the shown `CueListView` (`qtbot.addWidget` + `view.show()`) torn down with pending paint/timer events, or the `MagicMock` app/manager wired into it. Deselecting `TestTooltip` gives a clean run (1472 passed). Blocks a reliable local/CI unit gate.  
+  _Fix:_ Reproduce with `-p no:randomly` + `python -X faulthandler`, check the C stack for the deleted object; likely close/`deleteLater()` the view and `qtbot.wait()`/`processEvents()` inside the test before teardown, or disconnect the fake manager's `armed_set_changed` from the view. Add the fix to all TestTooltip/TestPaintIndicators tests that show a view.
 - [ ] **M73** · `lisp/plugins/action_cues/group_cue.py:714` · _found 2026-11-18 (H34 follow-up)_ — **Stopping or pausing a group ignores the children's own `fadeout_duration`**  
   Mirror image of H34 on the stop side: `__stop__` / `__pause__` / `__interrupt__` send a child `FadeOutStop`/`FadeOutPause`/`FadeOutInterrupt` only when the group's `fade` is true, which again is the group's own fade-out (a GroupCue has none; the operator's stop runs `default_stop_action` = `Stop`). A child with its own fade-out is therefore always cut, never faded, when its group is stopped. Not needed by the Shore Dance shows (backdrops are faded out with direct StopCues), so left out of the H34 fix.  
   _Fix:_ Same shape as `_start_child`: pick the fade-out action per child from its own `fadeout_duration` and `CueActions`. Decide explicitly whether Stop All / panic (`Interrupt`) should stay instant, and keep the playlist crossfade's held `fadeout_duration` (`_hold_fade`) from being flushed before a child's fade-out has read it.
@@ -370,8 +373,11 @@ _Also: 8 finding(s) already fixed on master, 1 not-applicable — see appendix._
 - [ ] **M79** · `lisp/plugins/gst_backend/gst_media.py:194` · _found 2026-11-22 (PR #31 E2E, Docker)_ — **A faded stop ends with the level reset to full while the pipeline still plays: a possible blip at full volume after every fade-out**  
   `GstMedia.stop()` calls `element.stop()` on every element (Volume: `live_volume = volume`, back to the saved level) and only then sets the pipeline to READY. Buffers that pass the Volume element in between get full gain. Seen in Docker as a cue that faded to 0.0 reading 1.0 just before it stopped: 6/80 and 4/80 hibernate-mid-crossfade reps (master and PR #31 alike). Every Fade & Stop, crossfade fade-out and fade-out stop ends this way; whether the few ms are audible depends on the sink's buffering.  
   _Fix:_ Leave PLAYING first (READY, or PAUSED then READY), then reset the elements; or reset Volume's level only once the pipeline is down. Test: a fade-out stop never renders a buffer at the saved level after the fade (probe on the sink pad, or the E2E sampler with the M79 allowance removed).  
+- [ ] **M80** · `lisp/plugins/playback_monitor/monitor_window.py:392` · _found 2026-11-28 (PR #36 review)_ — **A failed config write in the Playback Monitor window aborts LiSP: closing it, click-to-swap and "Always on Top" all write unguarded**  
+  `PlaybackMonitorWindow.closeEvent`, `mousePressEvent` (swap) and `_toggle_always_on_top` each call `self._config.write()` (`JSONFileConfiguration.write`: `open(user_path, "w")` + `json.dump`) with no try/except. They run from Qt virtuals/slots; LiSP has no `sys.excepthook`, and on PyQt >= 5.5 an uncaught exception there aborts the process. Trigger: a full disk or unwritable `~/.config/LinuxShowPlayer/` (e.g. a file left root-owned) — closing or clicking the monitor during a show kills LiSP; on ENOSPC the truncating open also empties the plugin's JSON. Predates PR #36, which guarded only its own writes (`PlaybackMonitor._remember_open`, `VideoMonitorWindow._remember`); found when PR #36's unwritable-config test closed the window.  
+  _Fix:_ Wrap the three writes in `try/except Exception: logger.exception(...)` as `MainWindow.__persistWindowState` does. Test: an unwritable config (`write` raises `OSError`) — `window.close()`, a click and the always-on-top toggle must not raise; then drop the `config.write = lambda: None` teardown workaround in `tests/plugins/playback_monitor/test_reopen.py`.  
 
-## Low (108)
+## Low (114)
 
 - [ ] **L1** · `tests/plugins/list_layout/test_volume_indicator.py:41` · _00bc9852 (qa)_ — **No explicit test for negative-finite linear volume input**  
   _format_db_text/linear_to_db correctly funnels any linear value <= MIN_VOLUME (including negative, finite values) to MIN_VOLUME_DB without raising (math.log10 domain error is avoided because the `value > MIN_VOLUME` guard short-circuits first), but the added test suite (tests/plugins/list_layout/test_volume_indicator.…  
@@ -703,6 +709,18 @@ _Also: 8 finding(s) already fixed on master, 1 not-applicable — see appendix._
 - [ ] **L110** · `lisp/plugins/action_cues/stop_cue.py` (`_release_once_settled`) · _found 2026-11-22 (PR #31 review, round 2)_ — **The settle wait gives up on a pause that is only late**  
   After its fade, a Fade & Stop releases the group once it leaves Running, or after `SETTLE_TIMEOUT` (2 s). `Cue.pause`/`stop` wait for the group's `_st_lock`. If that lock is held for more than 2 s (a slow child start under load), the release lets the catch-up start the held child or re-arm the crossfade, and the late pause then cuts it (the M78 symptom, or L108's shape). It now logs a warning when this happens.  
   _Fix:_ Keep waiting, up to a hard cap, while an action is still pending on the group (a pending-action flag set by `_dispatch_action`, or `_st_lock.locked()`).  
+- [ ] **L111** · `tests/cues/test_cue_factory.py:67` · _found 2026-11-01 (video-compositor session)_ — **Ruff F841: unused local `clone` in a cue-factory test fails `ruff check tests/`**  
+  `clone = factory.clone_cue(original)` is assigned but never read (the test only asserts on `created.update_properties`). `poetry run ruff check lisp/` (the CI/CLAUDE.md lint scope) passes, but `ruff check lisp/ tests/` reports this one error on master `25123687`.  
+  _Fix:_ Drop the assignment (`factory.clone_cue(original)`) or assert on `clone` (e.g. `assert clone is created`), which also strengthens the test. Optionally widen the lint scope to `tests/` once clean.
+- [ ] **L112** · `lisp/plugins/midi/port_monitor.py` · _found 2026-11-28 (PR #36 real-LiSP probe)_ — **Intermittent traceback at shutdown: the MIDI port monitor emits to a deleted QObject after the Midi plugin has terminated**  
+  On quit, after `Plugin terminated: "Midi"` and the session teardown, the port-monitor thread logs "ALSA MIDI port deleted from system." (LiSP's own port going away) and emits; a `Connection.QtQueued` slot's invoker is already deleted, so `Signal.emit` → `QApplication.postEvent` raises `RuntimeError: wrapped C/C++ object of type QObject has been deleted`. Seen in 1 of 3 SIGTERM quits (log: `~/lisp-e2e-ci/logs/reopen-probe/lisp-run1.log`). Harmless to the show (LiSP is already exiting) but it is an ERROR-level traceback in the log.  
+  _Fix:_ Stop/join the port-monitor thread (or disconnect its signal) in the Midi plugin's `finalize()` before the receivers are torn down; or have queued `Slot.call` drop the call when its invoker is gone. Test: finalize the Midi plugin, then trigger a port-deletion event — no exception.
+- [ ] **L113** · `qdigitalmeter/qdigitalmeter.py` (`QDigitalMeter.updateOuterScale`, external package) · _found 2026-11-30 (operator report after Shore Dance 2026)_ — **dB-meter scale skips a label, so one gap covers 10 dB while the rest cover 5 dB**  
+  Labels are placed greedily from 0 dB: each tries a 5 dB step and falls back to 10/20/50 dB when the next label would be closer than `ascent × 1.25` (~16 px). The IEC scale compresses below -20 dB (2.5 → 2.0 → 1.5 % of height per dB), so -25 no longer fits and the next label is -30. With LiSP's font (DejaVu LGC Sans 9pt), at meter heights 132–162 px the labels are -5, -10, -15, -20, **-30**, -40 (px gaps 17, 16, 17, 16, **26**, 20); at 164–216 px the jump moves to -30 → -40. The operator reads the double-size gap as one 5 dB step. Cosmetic.  
+  _Fix:_ Pick one label interval for the whole meter — the smallest of `steps` at which every label is at least the minimum spacing apart — so every gap covers the same dB (pixel gaps still shrink with the IEC scale, as intended). Either a LiSP subclass overriding `updateOuterScale`, or upstream in `qdigitalmeter`. Test: for heights 30–400 px, consecutive labels differ by a constant dB step.
+- [ ] **L114** · `qdigitalmeter/scales.py` (`IECScale.scale`, external package) · _found 2026-11-30 (while checking L113)_ — **IEC scale is discontinuous and non-monotonic at -60 and -50 dB**  
+  The -60…-50 dB segment is `(value + 60.0) * 0.50 + 5`; the meterbridge original it was adapted from uses `+ 2.5`. So the meter maps -60.01 dB → 2.5 % but -60 dB → 5 %, and -50.01 dB → 10 % but -50 dB → 7.5 % (the bar drops as the level rises). Only affects very quiet signals.  
+  _Fix:_ Use `+ 2.5` for that segment (in a LiSP `IECScale` subclass passed to `QDigitalMeter(scale=...)`, or upstream). Test: `scale()` is continuous at every segment boundary and monotonic over -80…+5 dB.
 
 ---
 

@@ -40,6 +40,19 @@ exploratory — decide scope before starting.
   (e.g. random-pick, round-robin, conditional).
 - Release from loop — clean way to exit a looping cue at the next
   natural boundary rather than a hard stop.
+- Fade out at natural end — a per-cue "Fade out at end" option so
+  a media cue fades over its fade-out time as it reaches the end of
+  the media (stop time if set, else duration). Today the fade-out
+  settings only apply to operator stop / pause / fade actions; a cue
+  that plays to its end just stops (`MediaCue._on_eos`), so the
+  workaround is a Fade & Stop cue GO'd by ear. Drive it from position
+  updates, not a timer fired at GO, so it survives seek / pause:
+  seeking back before the fade point cancels it and restores the
+  level, and pause freezes it. Fade only on the last loop. If the fade
+  is longer than what's left to play, start at once and shorten it.
+  A manual stop during the end fade takes over without a level jump.
+  Cover video alpha as well as volume. Decide how it interacts with
+  playlist-group crossfades.
 - Slicing — split a media cue into named regions / sub-cues that can
   be triggered independently.
 - Resolve missing media — on session load, collect every missing file
@@ -73,6 +86,15 @@ exploratory — decide scope before starting.
 - Python / script cues? — execute a small user-supplied script on
   trigger. Powerful but security-sensitive; needs a sandboxing story
   before it ships.
+- Resume cue on a stopped target? — a Fade & Resume / Resume cue only
+  resumes a *paused* target; on a stopped one it logs a warning and
+  does nothing (`resume_cue.py`). So if the intermission music was
+  fully stopped (Stop All, or a Fade & Stop where a pause was meant),
+  "resume background music" stays silent and the operator is not
+  told. Seen once at Shore Dance 2026 (pre-show check, harmless).
+  Options: an opt-in "start if stopped" setting on the Resume cue,
+  and/or flag it in the UI (status bar / cue colour) instead of just
+  the log.
 
 ## Video pipeline
 
@@ -143,6 +165,14 @@ exploratory — decide scope before starting.
 - Projection-mapping primitives — keystone, corner-pin, edge-blend
   on the projection surface. Lands on the same `VideoSink` swap path
   that the stale-frame bug touches.
+- Projector window re-placed ~25× while a show loads — the log shows
+  a burst of `VideoOutputWindow: moved to screen HDMI-1-0` (one per
+  cue added, ~3 s) before `session_loaded`. Likely
+  `GstBackend.__on_cue_changed`: each cue added while the window is
+  not yet visible runs the full scan and calls `__apply_video_config`
+  (move + fullscreen) again. Harmless, but may flicker the projector
+  at launch. Fix: apply once after the session has loaded (or skip
+  when screen and fullscreen are unchanged); confirm the cause first.
 
 ## Networking / external control
 
@@ -162,6 +192,15 @@ exploratory — decide scope before starting.
 
 ## Quality / testing
 
+- Show log — the log can't reconstruct a show afterwards: GO and cue
+  start / stop / pause / fade are not logged, nor is the session file
+  that was loaded (Shore Dance 2026 shows had to be told apart by cue
+  count). Add INFO lines for session load (path, cue count) and for
+  each cue state change (time, cue number, name, action, who
+  triggered it: GO, next-action, network / OSC / MIDI). Consider a
+  separate per-session file, since everything shares one rotating
+  `lisp.log` (5 × 10 MB) that a few weeks of rehearsals push out.
+  Possibly also log RSS periodically, to spot leaks in real shows.
 - Soak testing — long-running session run to surface leaks, fd
   exhaustion, GStreamer pipeline drift, and signal-handler regressions.
 - Full show from SCS — port a real Show Cue Systems show into LiSP as
