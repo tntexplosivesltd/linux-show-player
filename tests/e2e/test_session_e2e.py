@@ -4,7 +4,8 @@
 Verifies that MediaCue and GroupCue properties round-trip through
 session.save / session.load, that index ordering is preserved, that
 commands.is_saved() reflects the correct state, and that
-session.new resets the model cleanly.
+session.new resets the model cleanly, and that the list layout's column
+order/visibility (including the legacy index_column_visible key) persist.
 
 Run:
     poetry run python tests/e2e/test_session_e2e.py
@@ -15,6 +16,7 @@ Options:
     --port PORT    Harness port (default: 8070)
 """
 
+import json
 import os
 import sys
 import time
@@ -348,6 +350,79 @@ def test_8_session_new_resets_model(t):
     )
 
 
+def _saved_layout(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["session"]["layout"]
+
+
+def test_9_column_layout_roundtrip(t):
+    """Column order and hidden columns survive save -> load -> save."""
+    print("\n=== Test 9: Column order/visibility round-trip ===")
+
+    setup_with_tones()
+    # "status" first is enforced; the rest is a deliberate shuffle.
+    order = [
+        "status", "name", "action_time", "cue_number", "cue_index",
+        "pre_wait_time", "post_wait_time", "next_action",
+    ]
+    call("layout.set_property", {"name": "columns_order", "value": order})
+    call("layout.set_property", {
+        "name": "hidden_columns", "value": ["cue_index", "post_wait_time"],
+    })
+
+    call("session.save", {"path": SAVE_PATH})
+    first = _saved_layout(SAVE_PATH)
+    t.check("9: columns_order saved", first.get("columns_order") == order)
+    t.check(
+        "9: hidden_columns saved",
+        first.get("hidden_columns") == ["cue_index", "post_wait_time"],
+    )
+    t.check(
+        "9: legacy index_column_visible not saved",
+        "index_column_visible" not in first,
+    )
+
+    # Reload into a fresh layout, then save again: what the view now
+    # holds must equal what was loaded.
+    call("session.load", {"path": SAVE_PATH})
+    _wait_for_count(4)
+    call("session.save", {"path": SAVE_PATH_2})
+    second = _saved_layout(SAVE_PATH_2)
+    t.check(
+        "9: columns_order survives reload",
+        second.get("columns_order") == order,
+    )
+    t.check(
+        "9: hidden_columns survive reload",
+        second.get("hidden_columns") == ["cue_index", "post_wait_time"],
+    )
+
+
+def test_10_legacy_index_column_hidden(t):
+    """A show saved before column toggling, with the index column
+    hidden, re-opens with it hidden."""
+    print("\n=== Test 10: Legacy index_column_visible=false ===")
+
+    setup_with_tones()
+    call("session.save", {"path": SAVE_PATH})
+    with open(SAVE_PATH, encoding="utf-8") as f:
+        show = json.load(f)
+    layout = show["session"]["layout"]
+    layout.pop("hidden_columns", None)
+    layout.pop("columns_order", None)
+    layout["index_column_visible"] = False
+    with open(SAVE_PATH_2, "w", encoding="utf-8") as f:
+        json.dump(show, f)
+
+    call("session.load", {"path": SAVE_PATH_2})
+    _wait_for_count(4)
+    call("session.save", {"path": SAVE_PATH})
+    t.check(
+        "10: legacy hidden index column -> hidden_columns",
+        _saved_layout(SAVE_PATH).get("hidden_columns") == ["cue_index"],
+    )
+
+
 # ── Suite entry point ──────────────────────────────────────────
 
 def run_tests(t):
@@ -390,6 +465,16 @@ def run_tests(t):
         test_8_session_new_resets_model(t)
     except Exception as e:
         t.check(f"Test 8 error: {e}", False)
+
+    try:
+        test_9_column_layout_roundtrip(t)
+    except Exception as e:
+        t.check(f"Test 9 error: {e}", False)
+
+    try:
+        test_10_legacy_index_column_hidden(t)
+    except Exception as e:
+        t.check(f"Test 10 error: {e}", False)
 
     stop_all()
 
