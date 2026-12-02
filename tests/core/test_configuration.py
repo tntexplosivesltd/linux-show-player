@@ -2,112 +2,120 @@ import json
 
 import pytest
 
+from lisp.core.collections.dotdict import DotDict, PathError
 from lisp.core.configuration import (
-    ConfDict,
-    ConfDictError,
     DummyConfiguration,
     JSONFileConfiguration,
 )
 
 
-# NOTE: ConfDict.__traverse (configuration.py:122) does not propagate the
-# set_ flag on recursive calls. This means auto-creating intermediate dicts
-# only works one level deep.  The test_deep_nested_set_bug test documents
-# this existing behavior.
-
-
-class TestConfDict:
+class TestDotDict:
     def test_get_set_simple(self):
-        cd = ConfDict(root={"a": 1})
+        cd = DotDict(root={"a": 1})
         assert cd.get("a") == 1
 
     def test_set_new_key(self):
-        cd = ConfDict()
+        cd = DotDict()
         cd.set("x", 42)
         assert cd.get("x") == 42
 
     def test_nested_access(self):
-        cd = ConfDict(root={"a": {"b": {"c": 99}}})
+        cd = DotDict(root={"a": {"b": {"c": 99}}})
         assert cd.get("a.b.c") == 99
 
     def test_nested_set_one_level(self):
-        cd = ConfDict()
+        cd = DotDict()
         cd.set("a.b", "value")
         assert cd.get("a.b") == "value"
 
-    def test_deep_nested_set_bug(self):
-        """ConfDict.__traverse does not propagate set_ flag beyond depth 1.
-        a.b gets auto-created but a.b.c raises because the recursive call
-        to __traverse on line 122 drops set_=True."""
-        cd = ConfDict()
-        with pytest.raises(ConfDictError):
-            cd.set("a.b.c", "value")
+    def test_deep_nested_set_creates_every_missing_level(self):
+        cd = DotDict()
+        cd.set("a.b.c", "value")
+        assert cd.get("a.b.c") == "value"
+        assert cd.deep_copy() == {"a": {"b": {"c": "value"}}}
+
+    def test_set_through_a_non_dict_raises(self):
+        cd = DotDict(root={"a": 1})
+        with pytest.raises(PathError):
+            cd.set("a.b", "value")
+        with pytest.raises(PathError):
+            cd.pop("a.b")
+
+    def test_move(self):
+        cd = DotDict(root={"old": {"x": 1}})
+        cd.move("old.x", "new.deep.x")
+        assert cd.deep_copy() == {"old": {}, "new": {"deep": {"x": 1}}}
+
+    def test_wraps_root_without_copying(self):
+        root = {"a": 1}
+        DotDict(root).set("b.c", 2)
+        assert root == {"a": 1, "b": {"c": 2}}
 
     def test_getitem_setitem(self):
-        cd = ConfDict()
+        cd = DotDict()
         cd["key"] = "val"
         assert cd["key"] == "val"
 
     def test_get_missing_raises(self):
-        cd = ConfDict()
-        with pytest.raises(ConfDictError):
+        cd = DotDict()
+        with pytest.raises(PathError):
             cd.get("missing")
 
     def test_get_missing_with_default(self):
-        cd = ConfDict()
+        cd = DotDict()
         assert cd.get("missing", default="fallback") == "fallback"
 
     def test_pop(self):
-        cd = ConfDict(root={"a": 1})
+        cd = DotDict(root={"a": 1})
         val = cd.pop("a")
         assert val == 1
-        with pytest.raises(ConfDictError):
+        with pytest.raises(PathError):
             cd.get("a")
 
     def test_delitem(self):
-        cd = ConfDict(root={"a": 1})
+        cd = DotDict(root={"a": 1})
         del cd["a"]
-        with pytest.raises(ConfDictError):
+        with pytest.raises(PathError):
             cd.get("a")
 
     def test_contains(self):
-        cd = ConfDict(root={"a": {"b": 1}})
+        cd = DotDict(root={"a": {"b": 1}})
         assert "a.b" in cd
         assert "a.c" not in cd
         assert "missing" not in cd
 
     def test_update(self):
-        cd = ConfDict(root={"a": 1, "b": 2})
+        cd = DotDict(root={"a": 1, "b": 2})
         cd.update({"b": 99, "c": 3})
         assert cd.get("a") == 1
         assert cd.get("b") == 99
         assert cd.get("c") == 3
 
     def test_deep_copy(self):
-        cd = ConfDict(root={"a": [1, 2]})
+        cd = DotDict(root={"a": [1, 2]})
         copy = cd.deep_copy()
         copy["a"].append(3)
         assert cd.get("a") == [1, 2]
 
     def test_set_returns_true_on_change(self):
-        cd = ConfDict(root={"a": 1})
+        cd = DotDict(root={"a": 1})
         assert cd.set("a", 2) is True
 
     def test_set_returns_false_on_no_change(self):
-        cd = ConfDict(root={"a": 1})
+        cd = DotDict(root={"a": 1})
         assert cd.set("a", 1) is False
 
     def test_empty_separator_raises(self):
         with pytest.raises(ValueError):
-            ConfDict(sep="")
+            DotDict(separator="")
 
     def test_non_str_separator_raises(self):
         with pytest.raises(TypeError):
-            ConfDict(sep=123)
+            DotDict(separator=123)
 
     def test_non_dict_root_raises(self):
         with pytest.raises(TypeError):
-            ConfDict(root="not_a_dict")
+            DotDict(root="not_a_dict")
 
 
 class TestDummyConfiguration:

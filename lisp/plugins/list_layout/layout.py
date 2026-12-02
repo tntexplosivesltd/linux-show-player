@@ -15,7 +15,9 @@
 # You should have received a copy of the GNU General Public License
 # along with Linux Show Player.  If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtCore import Qt, QT_TRANSLATE_NOOP, QTimer
+import logging
+
+from PyQt5.QtCore import QT_TRANSLATE_NOOP, Qt, QTimer
 from PyQt5.QtGui import QKeySequence
 from PyQt5.QtWidgets import QAction
 
@@ -27,9 +29,9 @@ from lisp.core.signal import Connection
 from lisp.cues.cue import Cue, CueAction, CueNextAction
 from lisp.layout.cue_layout import CueLayout
 from lisp.layout.cue_menu import (
-    SimpleMenuAction,
     MENU_PRIORITY_CUE,
     MenuActionsGroup,
+    SimpleMenuAction,
 )
 from lisp.plugins.list_layout.list_view import CueListView
 from lisp.plugins.list_layout.models import CueListModel, RunningCueModel
@@ -41,6 +43,26 @@ from lisp.plugins.list_layout.find import (
 )
 from lisp.ui.ui_utils import translate
 from lisp.ui.widgets.hotkeyedit import keyEventKeySequence
+
+
+logger = logging.getLogger(__name__)
+
+def _upgrade_legacy_properties(properties):
+    """Translate layout properties saved before columns could be toggled.
+
+    Older shows (upstream <= 0.6.5 and this fork until the column
+    feature landed) store ``index_column_visible``; map a hidden index
+    column onto ``hidden_columns`` unless the show already has that.
+    """
+    if "index_column_visible" not in properties:
+        return properties
+
+    properties = dict(properties)
+    visible = properties.pop("index_column_visible")
+    if not visible and "hidden_columns" not in properties:
+        properties["hidden_columns"] = ["cue_index"]
+
+    return properties
 
 
 class ListLayout(CueLayout):
@@ -63,7 +85,8 @@ class ListLayout(CueLayout):
     dbmeters_visible = ProxyProperty()
     volume_indicators_visible = ProxyProperty()
     seek_sliders_visible = ProxyProperty()
-    index_column_visible = ProxyProperty()
+    hidden_columns = ProxyProperty()
+    columns_order = ProxyProperty()
     accurate_time = ProxyProperty()
     selection_mode = ProxyProperty()
     view_sizes = ProxyProperty()
@@ -154,11 +177,6 @@ class ListLayout(CueLayout):
         self.show_accurate_action.triggered.connect(self._set_accurate_time)
         layout_menu.addAction(self.show_accurate_action)
 
-        self.show_index_action = QAction(layout_menu)
-        self.show_index_action.setCheckable(True)
-        self.show_index_action.triggered.connect(self._set_index_visible)
-        layout_menu.addAction(self.show_index_action)
-
         self.auto_continue_action = QAction(layout_menu)
         self.auto_continue_action.setCheckable(True)
         self.auto_continue_action.triggered.connect(self._set_auto_continue)
@@ -224,7 +242,6 @@ class ListLayout(CueLayout):
         self._set_volume_indicators_visible(
             ListLayout.Config.get("show.volumeIndicators", False)
         )
-        self._set_index_visible(ListLayout.Config["show.indexColumn"])
         self._set_selection_mode(ListLayout.Config["selectionMode"])
         self._set_auto_continue(ListLayout.Config["autoContinue"])
         self._set_go_key_disabled_while_playing(
@@ -286,9 +303,6 @@ class ListLayout(CueLayout):
         self.show_seek_action.setText(translate("ListLayout", "Show seek-bars"))
         self.show_accurate_action.setText(
             translate("ListLayout", "Show accurate time")
-        )
-        self.show_index_action.setText(
-            translate("ListLayout", "Show index column")
         )
         self.auto_continue_action.setText(
             translate("ListLayout", "Auto-select next cue")
@@ -491,15 +505,43 @@ class ListLayout(CueLayout):
     def _get_volume_indicators_visible(self):
         return self.show_volume_indicator_action.isChecked()
 
-    @index_column_visible.get
-    def _get_index_column_visible(self):
-        return self.show_index_action.isChecked()
+    def update_properties(self, properties):
+        super().update_properties(_upgrade_legacy_properties(properties))
 
-    @index_column_visible.set
-    def _set_index_visible(self, visible):
-        self.show_index_action.setChecked(visible)
-        self._view.listView.setColumnHidden(1, not visible)
-        self._view.listView.updateHeadersSizes()
+    @hidden_columns.get
+    def _get_hidden_columns(self):
+        columns = []
+        for i, column in enumerate(CueListView.COLUMNS):
+            if column.canHide and self._view.listView.isColumnHidden(i):
+                columns.append(column.id)
+
+        return columns
+
+    @columns_order.get
+    def _get_column_order(self):
+        return self._view.listView.columnOrder()
+
+    @columns_order.set
+    def _set_column_order(self, column_order):
+        if not isinstance(column_order, list):
+            logger.warning(f"Ignoring invalid columns_order: {column_order!r}")
+            return
+
+        self._view.listView.setColumnOrder(column_order)
+
+    @hidden_columns.set
+    def _set_hidden_columns(self, hidden_columns: list):
+        if not isinstance(hidden_columns, list):
+            logger.warning(
+                f"Ignoring invalid hidden_columns: {hidden_columns!r}"
+            )
+            hidden_columns = []
+
+        for i, column in enumerate(CueListView.COLUMNS):
+            if column.canHide and column.id in hidden_columns:
+                self._view.listView.hideColumn(i)
+            else:
+                self._view.listView.showColumn(i)
 
     @selection_mode.set
     def _set_selection_mode(self, enable):

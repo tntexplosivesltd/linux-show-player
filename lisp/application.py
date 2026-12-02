@@ -17,15 +17,19 @@
 
 import json
 import logging
-from os.path import exists, dirname, abspath, realpath
+from os.path import exists, dirname, abspath, basename, realpath
 
 from PyQt5.QtWidgets import QDialog, qApp
 
-from lisp import layout, __version__ as lisp_version
+from lisp import layout, __version__ as lisp_version, APP_DIR
 from lisp.command.stack import CommandsStack
 from lisp.core.configuration import Configuration, DummyConfiguration
 from lisp.core.exclusive_manager import ExclusiveManager
-from lisp.core.session import Session
+from lisp.core.session import (
+    Session,
+    SessionMigrator,
+    backup_session_file,
+)
 from lisp.core.signal import Signal
 from lisp.core.singleton import Singleton
 from lisp.core.util import filter_live_properties
@@ -255,20 +259,26 @@ class Application(metaclass=Singleton):
             self.commands_stack.set_saved()
             self.window.updateWindowTitle()
 
-    def __load_from_file(self, session_file):
+    def __load_from_file(self, session_path):
         """Load a saved session from file"""
         try:
-            with open(session_file, mode="r", encoding="utf-8") as file:
+            with open(session_path, mode="r", encoding="utf-8") as file:
                 session_dict = json.load(file)
 
-            # New session
+            # Migrate the session data
+            migrator = SessionMigrator(
+                lisp_version, APP_DIR, tuple(get_plugins())
+            )
+            migrated = migrator.migrate(session_path, session_dict)
+
+            # Create a new session (deleting the current, if any)
             self.__new_session(
                 layout.get_layout(session_dict["session"]["layout_type"])
             )
             self.session.update_properties(session_dict["session"])
-            self.session.session_file = realpath(abspath(session_file))
+            self.session.session_file = realpath(abspath(session_path))
 
-            # Load cues
+            # Load the cues
             for cues_dict in session_dict.get("cues", {}):
                 cue_type = cues_dict.pop("_type_", "Undefined")
                 cue_id = cues_dict.pop("id")
@@ -285,15 +295,52 @@ class Application(metaclass=Singleton):
                         ).format(name)
                     )
 
-            self.commands_stack.set_saved()
+            if migrated:
+                # Never rewrite the file during load: a cue that failed
+                # to load above would be dropped from it, and a
+                # read-only location would fail the whole load. The
+                # upgrade is written by the user's next save; keep a
+                # copy of the original for that, best effort.
+                try:
+                    backup = basename(backup_session_file(session_path))
+                except OSError:
+                    logger.exception(
+                        translate(
+                            "ApplicationError",
+                            'Unable to back up the session file "{}"',
+                        ).format(session_path)
+                    )
+                    backup = None
 
+                # A status-bar message, not a modal dialog: a dialog here
+                # blocks the load (and harness/automation callers) and
+                # runs a nested event loop before session_loaded fires.
+                if backup is not None:
+                    logger.warning(
+                        translate(
+                            "ApplicationWarning",
+                            "Session upgraded from an older version. It is "
+                            "saved in the new format when you save it; the "
+                            "original is kept as '{}'.",
+                        ).format(backup)
+                    )
+                else:
+                    logger.warning(
+                        translate(
+                            "ApplicationWarning",
+                            "Session upgraded from an older version. It is "
+                            "saved in the new format when you save it.",
+                        )
+                    )
+
+            # Inform plugins that a new session has been loaded
             self.session_loaded.emit(self.session)
         except Exception:
             logger.exception(
                 translate(
                     "ApplicationError",
-                    'Error while reading the session file "{}"',
-                ).format(session_file)
+                    'Error while loading the session file "{}"',
+                ).format(session_path)
             )
             self.__new_session_dialog()
 

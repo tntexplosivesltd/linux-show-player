@@ -4,7 +4,8 @@
 Verifies that MediaCue and GroupCue properties round-trip through
 session.save / session.load, that index ordering is preserved, that
 commands.is_saved() reflects the correct state, and that
-session.new resets the model cleanly.
+session.new resets the model cleanly, and that the list layout's column
+order/visibility (including the legacy index_column_visible key) persist.
 
 Run:
     poetry run python tests/e2e/test_session_e2e.py
@@ -15,8 +16,11 @@ Options:
     --port PORT    Harness port (default: 8070)
 """
 
+import json
 import os
+import stat
 import sys
+import tempfile
 import time
 
 sys.path.insert(
@@ -348,6 +352,152 @@ def test_8_session_new_resets_model(t):
     )
 
 
+def _saved_layout(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["session"]["layout"]
+
+
+def test_9_column_layout_roundtrip(t):
+    """Column order and hidden columns survive save -> load -> save."""
+    print("\n=== Test 9: Column order/visibility round-trip ===")
+
+    setup_with_tones()
+    # "status" first is enforced; the rest is a deliberate shuffle.
+    order = [
+        "status", "name", "action_time", "cue_number", "cue_index",
+        "pre_wait_time", "post_wait_time", "next_action",
+    ]
+    call("layout.set_property", {"name": "columns_order", "value": order})
+    call("layout.set_property", {
+        "name": "hidden_columns", "value": ["cue_index", "post_wait_time"],
+    })
+
+    call("session.save", {"path": SAVE_PATH})
+    first = _saved_layout(SAVE_PATH)
+    t.check("9: columns_order saved", first.get("columns_order") == order)
+    t.check(
+        "9: hidden_columns saved",
+        first.get("hidden_columns") == ["cue_index", "post_wait_time"],
+    )
+    t.check(
+        "9: legacy index_column_visible not saved",
+        "index_column_visible" not in first,
+    )
+
+    # Reload into a fresh layout, then save again: what the view now
+    # holds must equal what was loaded.
+    call("session.load", {"path": SAVE_PATH})
+    _wait_for_count(4)
+    call("session.save", {"path": SAVE_PATH_2})
+    second = _saved_layout(SAVE_PATH_2)
+    t.check(
+        "9: columns_order survives reload",
+        second.get("columns_order") == order,
+    )
+    t.check(
+        "9: hidden_columns survive reload",
+        second.get("hidden_columns") == ["cue_index", "post_wait_time"],
+    )
+
+
+def test_10_legacy_index_column_hidden(t):
+    """A show saved before column toggling, with the index column
+    hidden, re-opens with it hidden."""
+    print("\n=== Test 10: Legacy index_column_visible=false ===")
+
+    setup_with_tones()
+    call("session.save", {"path": SAVE_PATH})
+    with open(SAVE_PATH, encoding="utf-8") as f:
+        show = json.load(f)
+    layout = show["session"]["layout"]
+    layout.pop("hidden_columns", None)
+    layout.pop("columns_order", None)
+    layout["index_column_visible"] = False
+    with open(SAVE_PATH_2, "w", encoding="utf-8") as f:
+        json.dump(show, f)
+
+    call("session.load", {"path": SAVE_PATH_2})
+    _wait_for_count(4)
+    call("session.save", {"path": SAVE_PATH})
+    t.check(
+        "10: legacy hidden index column -> hidden_columns",
+        _saved_layout(SAVE_PATH).get("hidden_columns") == ["cue_index"],
+    )
+
+
+_SHOW_0_5 = {
+    "application": {"layout": "List Layout"},
+    "cues": [
+        {
+            "_type_": "StopAll",
+            "id": "legacy-cue-1",
+            "index": 0,
+            "name": "Legacy Stop",
+            "next_action": "AutoNext",
+        }
+    ],
+}
+
+
+def _load_legacy(path):
+    """session.load on a 0.5 show; returns the reloaded legacy cue's
+    next_action, or None if it did not appear."""
+    call("session.load", {"path": path})
+    deadline = time.time() + 10.0
+    while time.time() < deadline:
+        names = [c["name"] for c in call("cue.list")]
+        if names == ["Legacy Stop"]:
+            return cue_prop("legacy-cue-1", "next_action")
+        time.sleep(0.3)
+    return None
+
+
+def test_11_legacy_show_upgraded_on_load_not_rewritten(t):
+    """A 0.5 show is upgraded in memory: the load does not block on a
+    dialog, the file on disk is untouched, and a copy is kept. Loading
+    it again picks the next free backup name (.old, .old1, .old2)."""
+    print("\n=== Test 11: 0.5 show upgraded on load ===")
+
+    folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_")
+    path = os.path.join(folder, "old show.lsp")
+    original = json.dumps(_SHOW_0_5)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(original)
+
+    for n, backup in enumerate(
+        ("old show.old.lsp", "old show.old1.lsp", "old show.old2.lsp"), 1
+    ):
+        next_action = _load_legacy(path)
+        t.check(f"11.{n}: legacy cue loaded", next_action is not None)
+        t.check(
+            f"11.{n}: AutoNext migrated to TriggerAfterWait",
+            next_action == "TriggerAfterWait",
+        )
+        with open(path, encoding="utf-8") as f:
+            t.check(f"11.{n}: show file not rewritten", f.read() == original)
+        backup_path = os.path.join(folder, backup)
+        t.check(f"11.{n}: backup {backup!r} kept", os.path.exists(backup_path))
+
+    t.check("11: LiSP responsive after upgrades", call("ping") is not None)
+
+
+def test_12_legacy_show_in_read_only_folder_still_loads(t):
+    """No backup can be written, but the upgraded show still opens."""
+    print("\n=== Test 12: 0.5 show in a read-only folder ===")
+
+    folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_ro_")
+    path = os.path.join(folder, "old show.lsp")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(_SHOW_0_5, f)
+    os.chmod(folder, stat.S_IRUSR | stat.S_IXUSR)
+    try:
+        next_action = _load_legacy(path)
+        t.check("12: show loaded", next_action == "TriggerAfterWait")
+        t.check("12: no backup written", os.listdir(folder) == ["old show.lsp"])
+    finally:
+        os.chmod(folder, stat.S_IRWXU)
+
+
 # ── Suite entry point ──────────────────────────────────────────
 
 def run_tests(t):
@@ -390,6 +540,26 @@ def run_tests(t):
         test_8_session_new_resets_model(t)
     except Exception as e:
         t.check(f"Test 8 error: {e}", False)
+
+    try:
+        test_9_column_layout_roundtrip(t)
+    except Exception as e:
+        t.check(f"Test 9 error: {e}", False)
+
+    try:
+        test_10_legacy_index_column_hidden(t)
+    except Exception as e:
+        t.check(f"Test 10 error: {e}", False)
+
+    try:
+        test_11_legacy_show_upgraded_on_load_not_rewritten(t)
+    except Exception as e:
+        t.check(f"Test 11 error: {e}", False)
+
+    try:
+        test_12_legacy_show_in_read_only_folder_still_loads(t)
+    except Exception as e:
+        t.check(f"Test 12 error: {e}", False)
 
     stop_all()
 

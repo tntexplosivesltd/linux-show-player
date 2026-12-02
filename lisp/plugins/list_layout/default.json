@@ -6,7 +6,6 @@
         "seekSliders": true,
         "waveformSlider": true,
         "accurateTime": false,
-        "indexColumn": true,
         "volumeIndicators": false
     },
     "selectionMode": false,

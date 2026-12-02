@@ -197,17 +197,17 @@
   <context>
     <name>TargetingCue</name>
     <message>
-      <location filename="../../../plugins/cart_layout/cue_widget.py" line="403" />
+      <location filename="../../../plugins/cart_layout/cue_widget.py" line="443" />
       <source>Target cue is missing</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/cart_layout/cue_widget.py" line="396" />
+      <location filename="../../../plugins/cart_layout/cue_widget.py" line="436" />
       <source>Collection has invalid target(s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/cart_layout/cue_widget.py" line="402" />
+      <location filename="../../../plugins/cart_layout/cue_widget.py" line="442" />
       <source>Target cue is not set</source>
       <translation type="unfinished" />
     </message>

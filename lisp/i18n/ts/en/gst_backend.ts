@@ -88,7 +88,7 @@
   <context>
     <name>CueCategory</name>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_backend.py" line="127" />
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="186" />
       <source>Media cues</source>
       <translation type="unfinished" />
     </message>
@@ -127,45 +127,70 @@
   <context>
     <name>GstBackend</name>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_backend.py" line="113" />
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="123" />
+      <source>Video projection unavailable — video cues will play audio only</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="172" />
       <source>Audio cue (from file)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_backend.py" line="119" />
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="178" />
       <source>Video cue (from file)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_backend.py" line="125" />
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="184" />
       <source>Image cue (from file)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_backend.py" line="135" />
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="194" />
       <source>Video Monitor</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_backend.py" line="217" />
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="222" />
+      <source>Video projection stopped after an error — restarting it; video cues play audio only meanwhile</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="259" />
+      <source>Video projection restored</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="265" />
+      <source>Video projection could not be restarted — video cues will play audio only</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="379" />
       <source>Select media files</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_backend.py" line="240" />
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="402" />
       <source>Select video files</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_backend.py" line="263" />
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="425" />
       <source>Select image files</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../plugins/gst_backend/gst_backend.py" line="250" />
+      <source>Video projection restored, but {} plays audio only for now: it failed the projection again</source>
       <translation type="unfinished" />
     </message>
   </context>
   <context>
     <name>GstMediaError</name>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_media.py" line="356" />
+      <location filename="../../../plugins/gst_backend/gst_media.py" line="560" />
       <source>Cannot create pipeline element: "{}"</source>
       <translation type="unfinished" />
     </message>
@@ -181,7 +206,7 @@
   <context>
     <name>GstMediaWarning</name>
     <message>
-      <location filename="../../../plugins/gst_backend/gst_media.py" line="350" />
+      <location filename="../../../plugins/gst_backend/gst_media.py" line="554" />
       <source>Invalid pipeline element: "{}"</source>
       <translation type="unfinished" />
     </message>
@@ -354,7 +379,7 @@
       <translation>10 Bands Equalizer</translation>
     </message>
     <message>
-      <location filename="../../../plugins/gst_backend/elements/video_sink.py" line="56" />
+      <location filename="../../../plugins/gst_backend/elements/video_sink.py" line="114" />
       <source>A/V System Out</source>
       <translation type="unfinished" />
     </message>
@@ -374,7 +399,7 @@
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/gst_backend/elements/image_input.py" line="52" />
+      <location filename="../../../plugins/gst_backend/elements/image_input.py" line="135" />
       <source>Image Input</source>
       <translation type="unfinished" />
     </message>
