@@ -15,6 +15,29 @@ def gst_init():
 
 
 @pytest.fixture(autouse=True)
+def silent_clocked_audio_sink(monkeypatch):
+    """Make AutoSink a `fakesink sync=true` in unit tests.
+
+    autoaudiosink plays through the machine's default audio device, so
+    tests depended on that device: one whose PulseAudio sink never
+    accepts data (seen with a USB DAC) leaves every pipeline PLAYING
+    with its position stuck at 0, failing timing tests locally while CI
+    (null sink) passes. It also made test runs produce sound. A synced
+    fakesink still renders against the pipeline clock, so positions
+    advance in real time, with no device involved."""
+    from lisp.plugins.gst_backend.elements.auto_sink import AutoSink
+    from lisp.plugins.gst_backend.gst_element import GstMediaElement
+
+    def init(self, pipeline):
+        GstMediaElement.__init__(self, pipeline)
+        self.auto_sink = Gst.ElementFactory.make("fakesink", "sink")
+        self.auto_sink.set_property("sync", True)
+        self.pipeline.add(self.auto_sink)
+
+    monkeypatch.setattr(AutoSink, "__init__", init)
+
+
+@pytest.fixture(autouse=True)
 def clear_active_video_sinks():
     """Video exclusivity is a process-wide registry; a test that plays
     a VideoSink without stopping it must not block the next test."""

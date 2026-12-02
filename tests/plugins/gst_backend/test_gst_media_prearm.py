@@ -340,7 +340,9 @@ def test_stop_time_edit_while_armed_stops_playback_there(gst_media):
     gst_media.prearm()
     gst_media.stop_time = 300
 
-    assert _played_to(gst_media, 0.7) <= 400
+    # Lower bound too: a pipeline that never plays reads 0, which an
+    # upper bound alone would accept.
+    assert 200 <= _played_to(gst_media, 0.7) <= 400
 
 
 def test_clearing_the_stop_time_while_armed_plays_past_it(gst_media):
