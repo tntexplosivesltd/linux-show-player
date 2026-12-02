@@ -43,6 +43,24 @@ from lisp.ui.ui_utils import translate
 from lisp.ui.widgets.hotkeyedit import keyEventKeySequence
 
 
+def _upgrade_legacy_properties(properties):
+    """Translate layout properties saved before columns could be toggled.
+
+    Older shows (upstream <= 0.6.5 and this fork until the column
+    feature landed) store ``index_column_visible``; map a hidden index
+    column onto ``hidden_columns`` unless the show already has that.
+    """
+    if "index_column_visible" not in properties:
+        return properties
+
+    properties = dict(properties)
+    visible = properties.pop("index_column_visible")
+    if not visible and "hidden_columns" not in properties:
+        properties["hidden_columns"] = ["cue_index"]
+
+    return properties
+
+
 class ListLayout(CueLayout):
     NAME = QT_TRANSLATE_NOOP("LayoutName", "List Layout")
     DESCRIPTION = QT_TRANSLATE_NOOP(
@@ -482,6 +500,9 @@ class ListLayout(CueLayout):
     @volume_indicators_visible.get
     def _get_volume_indicators_visible(self):
         return self.show_volume_indicator_action.isChecked()
+
+    def update_properties(self, properties):
+        super().update_properties(_upgrade_legacy_properties(properties))
 
     @hidden_columns.get
     def _get_hidden_columns(self):
