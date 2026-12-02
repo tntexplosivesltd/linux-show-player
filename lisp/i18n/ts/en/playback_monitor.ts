@@ -4,22 +4,22 @@
   <context>
     <name>PlaybackMonitor</name>
     <message>
-      <location filename="../../../plugins/playback_monitor/monitor_window.py" line="64" />
+      <location filename="../../../plugins/playback_monitor/monitor_window.py" line="107" />
       <source>Playback Monitor</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/playback_monitor/monitor_window.py" line="165" />
+      <location filename="../../../plugins/playback_monitor/monitor_window.py" line="204" />
       <source>Remaining</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/playback_monitor/monitor_window.py" line="160" />
+      <location filename="../../../plugins/playback_monitor/monitor_window.py" line="199" />
       <source>Elapsed</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/playback_monitor/monitor_window.py" line="314" />
+      <location filename="../../../plugins/playback_monitor/monitor_window.py" line="357" />
       <source>Always on Top</source>
       <translation type="unfinished" />
     </message>

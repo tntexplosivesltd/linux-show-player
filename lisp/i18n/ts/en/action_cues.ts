@@ -75,7 +75,7 @@
   <context>
     <name>CueAction</name>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="119" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="153" />
       <source>Hibernate</source>
       <translation type="unfinished" />
     </message>
@@ -83,7 +83,7 @@
   <context>
     <name>CueCategory</name>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="58" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="84" />
       <source>Action cues</source>
       <translation type="unfinished" />
     </message>
@@ -91,7 +91,7 @@
   <context>
     <name>CueName</name>
     <message>
-      <location filename="../../../plugins/action_cues/resume_cue.py" line="49" />
+      <location filename="../../../plugins/action_cues/resume_cue.py" line="50" />
       <source>Fade &amp; Resume</source>
       <translation type="unfinished" />
     </message>
@@ -131,7 +131,7 @@
       <translation>Volume Control</translation>
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="57" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="83" />
       <source>Fade &amp; Stop</source>
       <translation type="unfinished" />
     </message>
@@ -139,37 +139,37 @@
   <context>
     <name>GroupCue</name>
     <message>
-      <location filename="../../../plugins/action_cues/group_cue.py" line="554" />
+      <location filename="../../../plugins/action_cues/group_cue.py" line="1057" />
       <source>Parallel</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/group_cue.py" line="557" />
+      <location filename="../../../plugins/action_cues/group_cue.py" line="1060" />
       <source>Playlist</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/group_cue.py" line="560" />
+      <location filename="../../../plugins/action_cues/group_cue.py" line="1063" />
       <source>Mode</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/group_cue.py" line="569" />
+      <location filename="../../../plugins/action_cues/group_cue.py" line="1072" />
       <source>Crossfade</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/group_cue.py" line="574" />
+      <location filename="../../../plugins/action_cues/group_cue.py" line="1077" />
       <source>Loop</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/group_cue.py" line="579" />
+      <location filename="../../../plugins/action_cues/group_cue.py" line="1082" />
       <source>Shuffle</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/group_cue.py" line="590" />
+      <location filename="../../../plugins/action_cues/group_cue.py" line="1093" />
       <source>Group Settings</source>
       <translation type="unfinished" />
     </message>
@@ -210,22 +210,22 @@
   <context>
     <name>ResumeCue</name>
     <message>
-      <location filename="../../../plugins/action_cues/resume_cue.py" line="305" />
+      <location filename="../../../plugins/action_cues/resume_cue.py" line="317" />
       <source>Target</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/resume_cue.py" line="306" />
+      <location filename="../../../plugins/action_cues/resume_cue.py" line="318" />
       <source>Click to select</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/resume_cue.py" line="307" />
+      <location filename="../../../plugins/action_cues/resume_cue.py" line="319" />
       <source>Not selected</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/resume_cue.py" line="308" />
+      <location filename="../../../plugins/action_cues/resume_cue.py" line="320" />
       <source>Fade</source>
       <translation type="unfinished" />
     </message>
@@ -261,7 +261,7 @@
   <context>
     <name>SettingsPageName</name>
     <message>
-      <location filename="../../../plugins/action_cues/resume_cue.py" line="244" />
+      <location filename="../../../plugins/action_cues/resume_cue.py" line="256" />
       <source>Fade &amp; Resume Settings</source>
       <translation type="unfinished" />
     </message>
@@ -271,7 +271,7 @@
       <translation>Action Settings</translation>
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/group_cue.py" line="540" />
+      <location filename="../../../plugins/action_cues/group_cue.py" line="1043" />
       <source>Group Settings</source>
       <translation type="unfinished" />
     </message>
@@ -301,7 +301,7 @@
       <translation>Volume Settings</translation>
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="310" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="432" />
       <source>Fade &amp; Stop Settings</source>
       <translation type="unfinished" />
     </message>
@@ -317,27 +317,27 @@
   <context>
     <name>StopCue</name>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="397" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="519" />
       <source>Target</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="398" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="520" />
       <source>Click to select</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="399" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="521" />
       <source>Not selected</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="400" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="522" />
       <source>Action:</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/action_cues/stop_cue.py" line="401" />
+      <location filename="../../../plugins/action_cues/stop_cue.py" line="523" />
       <source>Fade</source>
       <translation type="unfinished" />
     </message>

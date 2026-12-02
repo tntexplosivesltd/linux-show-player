@@ -73,7 +73,7 @@
   <context>
     <name>AppConfigurationWarning</name>
     <message>
-      <location filename="../../../ui/settings/app_configuration.py" line="109" />
+      <location filename="../../../ui/settings/app_configuration.py" line="111" />
       <source>Cannot load configuration page: "{}" ({})</source>
       <translation type="unfinished" />
     </message>
@@ -81,42 +81,42 @@
   <context>
     <name>AppGeneralSettings</name>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="104" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="110" />
       <source>Default layout</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="107" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="113" />
       <source>Show layout selection at startup</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="110" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="116" />
       <source>Use layout at startup:</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="113" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="119" />
       <source>Application themes</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="115" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="121" />
       <source>UI theme:</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="116" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="122" />
       <source>Icons theme:</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="119" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="125" />
       <source>Application language (require a restart)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="123" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="129" />
       <source>Language:</source>
       <translation type="unfinished" />
     </message>
@@ -124,12 +124,12 @@
   <context>
     <name>ApplicationError</name>
     <message>
-      <location filename="../../../application.py" line="187" />
+      <location filename="../../../application.py" line="190" />
       <source>Startup error</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../application.py" line="238" />
+      <location filename="../../../application.py" line="241" />
       <source>Saving your session failed due to bad data.
 The file still contains your last successful save and has not been overwritten.
 
@@ -137,20 +137,38 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../application.py" line="294" />
-      <source>Error while reading the session file "{}"</source>
+      <location filename="../../../application.py" line="317" />
+      <source>Error while loading the session file "{}"</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../application.py" line="283" />
+      <location filename="../../../application.py" line="292" />
       <source>Unable to create the cue "{}"</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../application.py" line="294" />
+      <source>Error while reading the session file "{}"</source>
+      <translation type="obsolete" />
+    </message>
+  </context>
+  <context>
+    <name>ApplicationWarning</name>
+    <message>
+      <location filename="../../../application.py" line="306" />
+      <source>Session Upgraded</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../application.py" line="307" />
+      <source>The opened session has been upgraded to a newer version. A backup named '{}' has been created at same location.</source>
       <translation type="unfinished" />
     </message>
   </context>
   <context>
     <name>ClassLoaderWarning</name>
     <message>
-      <location filename="../../../core/loading.py" line="135" />
+      <location filename="../../../core/loading.py" line="136" />
       <source>Cannot load python class: "{0}"</source>
       <translation type="unfinished" />
     </message>
@@ -171,12 +189,12 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>ConfigurationDebug</name>
     <message>
-      <location filename="../../../core/configuration.py" line="215" />
+      <location filename="../../../core/configuration.py" line="121" />
       <source>Configuration read from {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../core/configuration.py" line="225" />
+      <location filename="../../../core/configuration.py" line="131" />
       <source>Configuration written at {}</source>
       <translation type="unfinished" />
     </message>
@@ -184,12 +202,12 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>ConfigurationInfo</name>
     <message>
-      <location filename="../../../core/configuration.py" line="248" />
+      <location filename="../../../core/configuration.py" line="154" />
       <source>New configuration installed at {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../core/configuration.py" line="70" />
+      <location filename="../../../core/configuration.py" line="60" />
       <source>Invalid path "{}", return default.</source>
       <translation type="unfinished" />
     </message>
@@ -265,52 +283,52 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="326" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="346" />
       <source>Change icon</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="312" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="332" />
       <source>Q#</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="419" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="439" />
       <source>Static cue identifier (e.g. '1', '1.5', 'Pre-1'). Stable across reorders.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="322" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="342" />
       <source>Cue Name and Icon</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="324" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="344" />
       <source>NoName</source>
       <translation>NoName</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="329" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="349" />
       <source>Description/Note</source>
       <translation>Description/Note</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="331" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="351" />
       <source>Color</source>
       <translation>Color</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="333" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="353" />
       <source>Set Font Size</source>
       <translation>Set Font Size</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="336" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="356" />
       <source>The appearance depends on the layout</source>
       <translation>The appearance depends on the layout</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="408" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="428" />
       <source>Cue number '{}' is already in use</source>
       <translation type="unfinished" />
     </message>
@@ -333,7 +351,7 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>CueCategory</name>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="308" />
+      <location filename="../../../ui/mainwindow.py" line="315" />
       <source>Misc cues</source>
       <translation type="unfinished" />
     </message>
@@ -341,7 +359,7 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>CueColorPalette</name>
     <message>
-      <location filename="../../../ui/widgets/cue_color_palette.py" line="224" />
+      <location filename="../../../ui/widgets/cue_color_palette.py" line="182" />
       <source>No color</source>
       <translation type="unfinished" />
     </message>
@@ -349,12 +367,12 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>CueCommandLog</name>
     <message>
-      <location filename="../../../command/cue.py" line="73" />
+      <location filename="../../../command/cue.py" line="118" />
       <source>Cues settings changed.</source>
       <translation>Cues settings changed.</translation>
     </message>
     <message>
-      <location filename="../../../command/cue.py" line="45" />
+      <location filename="../../../command/cue.py" line="63" />
       <source>Cue settings changed: "{}"</source>
       <translation>Cue settings changed: "{}"</translation>
     </message>
@@ -362,7 +380,7 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>CueName</name>
     <message>
-      <location filename="../../../cues/media_cue.py" line="30" />
+      <location filename="../../../cues/media_cue.py" line="34" />
       <source>Media Cue</source>
       <translation>Media Cue</translation>
     </message>
@@ -398,67 +416,67 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>CueSettings</name>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="341" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="361" />
       <source>Default Start action</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="344" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="364" />
       <source>Default Stop action</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="348" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="368" />
       <source>Exclusive</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="350" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="370" />
       <source>Cue is exclusive</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="353" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="373" />
       <source>While playing, prevent other media cues from starting</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="359" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="379" />
       <source>Enabled</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="362" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="382" />
       <source>Cue is enabled</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="365" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="385" />
       <source>When unchecked, the cue is skipped by GO, auto-follow chains, and group playback.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="619" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="672" />
       <source>Pre wait</source>
       <translation>Pre wait</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="621" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="674" />
       <source>Wait before cue execution</source>
       <translation>Wait before cue execution</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="623" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="676" />
       <source>Post wait</source>
       <translation>Post wait</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="625" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="678" />
       <source>Wait after cue execution</source>
       <translation>Wait after cue execution</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="627" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="680" />
       <source>Next action</source>
       <translation>Next action</translation>
     </message>
@@ -542,12 +560,12 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>FadeSettings</name>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="346" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="366" />
       <source>Fade In</source>
       <translation>Fade In</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="347" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="367" />
       <source>Fade Out</source>
       <translation>Fade Out</translation>
     </message>
@@ -563,7 +581,7 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>InspectorPanel</name>
     <message>
-      <location filename="../../../ui/inspector/panel.py" line="169" />
+      <location filename="../../../ui/inspector/panel.py" line="172" />
       <source>No cue selected</source>
       <translation type="unfinished" />
     </message>
@@ -748,137 +766,137 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>MainWindow</name>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="226" />
+      <location filename="../../../ui/mainwindow.py" line="233" />
       <source>&amp;File</source>
       <translation>&amp;File</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="227" />
+      <location filename="../../../ui/mainwindow.py" line="234" />
       <source>New session</source>
       <translation>New session</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="229" />
+      <location filename="../../../ui/mainwindow.py" line="236" />
       <source>Open</source>
       <translation>Open</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="231" />
+      <location filename="../../../ui/mainwindow.py" line="238" />
       <source>Save session</source>
       <translation>Save session</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="233" />
+      <location filename="../../../ui/mainwindow.py" line="240" />
       <source>Preferences</source>
       <translation>Preferences</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="235" />
+      <location filename="../../../ui/mainwindow.py" line="242" />
       <source>Save as</source>
       <translation>Save as</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="237" />
+      <location filename="../../../ui/mainwindow.py" line="244" />
       <source>Full Screen</source>
       <translation>Full Screen</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="239" />
+      <location filename="../../../ui/mainwindow.py" line="246" />
       <source>Exit</source>
       <translation>Exit</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="242" />
+      <location filename="../../../ui/mainwindow.py" line="249" />
       <source>&amp;Edit</source>
       <translation>&amp;Edit</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="243" />
+      <location filename="../../../ui/mainwindow.py" line="250" />
       <source>Undo</source>
       <translation>Undo</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="245" />
+      <location filename="../../../ui/mainwindow.py" line="252" />
       <source>Redo</source>
       <translation>Redo</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="247" />
+      <location filename="../../../ui/mainwindow.py" line="254" />
       <source>Select all</source>
       <translation>Select all</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="249" />
+      <location filename="../../../ui/mainwindow.py" line="256" />
       <source>Select all media cues</source>
       <translation>Select all media cues</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="252" />
+      <location filename="../../../ui/mainwindow.py" line="259" />
       <source>Deselect all</source>
       <translation>Deselect all</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="253" />
+      <location filename="../../../ui/mainwindow.py" line="260" />
       <source>CTRL+SHIFT+A</source>
       <translation>CTRL+SHIFT+A</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="255" />
+      <location filename="../../../ui/mainwindow.py" line="262" />
       <source>Invert selection</source>
       <translation>Invert selection</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="257" />
+      <location filename="../../../ui/mainwindow.py" line="264" />
       <source>CTRL+I</source>
       <translation>CTRL+I</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="259" />
+      <location filename="../../../ui/mainwindow.py" line="266" />
       <source>&amp;Layout</source>
       <translation>&amp;Layout</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="261" />
+      <location filename="../../../ui/mainwindow.py" line="268" />
       <source>&amp;View</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="263" />
+      <location filename="../../../ui/mainwindow.py" line="270" />
       <source>Show Inspector</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="267" />
+      <location filename="../../../ui/mainwindow.py" line="274" />
       <source>&amp;Tools</source>
       <translation>&amp;Tools</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="269" />
+      <location filename="../../../ui/mainwindow.py" line="276" />
       <source>&amp;About</source>
       <translation>&amp;About</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="270" />
+      <location filename="../../../ui/mainwindow.py" line="277" />
       <source>About</source>
       <translation>About</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="271" />
+      <location filename="../../../ui/mainwindow.py" line="278" />
       <source>About Qt</source>
       <translation>About Qt</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="506" />
+      <location filename="../../../ui/mainwindow.py" line="533" />
       <source>Close session</source>
       <translation>Close session</translation>
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="507" />
+      <location filename="../../../ui/mainwindow.py" line="534" />
       <source>The current session contains changes that have not been saved.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="515" />
+      <location filename="../../../ui/mainwindow.py" line="542" />
       <source>Do you want to save them now?</source>
       <translation type="unfinished" />
     </message>
@@ -901,7 +919,7 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>MainWindowDebug</name>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="299" />
+      <location filename="../../../ui/mainwindow.py" line="306" />
       <source>Registered cue menu: "{}"</source>
       <translation type="unfinished" />
     </message>
@@ -909,14 +927,19 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>MainWindowError</name>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="421" />
-      <source>Could not persist inspector visibility state</source>
+      <location filename="../../../ui/mainwindow.py" line="439" />
+      <source>Could not persist main window state</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../ui/mainwindow.py" line="452" />
+      <location filename="../../../ui/mainwindow.py" line="479" />
       <source>Cannot create cue {}</source>
       <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../ui/mainwindow.py" line="421" />
+      <source>Could not persist inspector visibility state</source>
+      <translation type="obsolete" />
     </message>
   </context>
   <context>
@@ -975,7 +998,7 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>ModulesLoaderWarning</name>
     <message>
-      <location filename="../../../core/loading.py" line="68" />
+      <location filename="../../../core/loading.py" line="69" />
       <source>Cannot load python module: "{0}"</source>
       <translation type="unfinished" />
     </message>
@@ -1073,12 +1096,12 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>SettingsPageName</name>
     <message>
-      <location filename="../../../ui/settings/app_pages/general.py" line="38" />
+      <location filename="../../../ui/settings/app_pages/general.py" line="44" />
       <source>General</source>
       <translation>General</translation>
     </message>
     <message>
-      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="566" />
+      <location filename="../../../ui/settings/cue_pages/cue_general.py" line="619" />
       <source>Timing</source>
       <translation type="unfinished" />
     </message>
