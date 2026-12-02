@@ -70,14 +70,14 @@ class DotDict(MutableMapping):
                 return True
 
             return False
-        except (KeyError, TypeError):
+        except (AttributeError, KeyError, TypeError):
             raise PathError(key) from None
 
     def pop(self, key: str):
         try:
             node, last_key = self.__traverse(self.sp(key), self._root)
             return node.pop(last_key)
-        except (KeyError, TypeError):
+        except (AttributeError, KeyError, TypeError):
             raise PathError(key) from None
 
     def move(self, current_key: str, new_key: str):
@@ -106,7 +106,7 @@ class DotDict(MutableMapping):
         if create_missing and next_step not in root:
             root[next_step] = {}
 
-        return self.__traverse(keys, root[next_step])
+        return self.__traverse(keys, root[next_step], create_missing)
 
     def __iter__(self):
         return self._root.__iter__()

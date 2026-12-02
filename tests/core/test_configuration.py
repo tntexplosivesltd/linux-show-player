@@ -9,12 +9,6 @@ from lisp.core.configuration import (
 )
 
 
-# NOTE: DotDict.__traverse (collections/dotdict.py) does not propagate the
-# create_missing flag on recursive calls. This means auto-creating intermediate dicts
-# only works one level deep.  The test_deep_nested_set_bug test documents
-# this existing behavior.
-
-
 class TestDotDict:
     def test_get_set_simple(self):
         cd = DotDict(root={"a": 1})
@@ -34,13 +28,28 @@ class TestDotDict:
         cd.set("a.b", "value")
         assert cd.get("a.b") == "value"
 
-    def test_deep_nested_set_bug(self):
-        """DotDict.__traverse does not propagate create_missing beyond
-        depth 1: a.b gets auto-created but a.b.c raises because the
-        recursive __traverse call drops create_missing=True."""
+    def test_deep_nested_set_creates_every_missing_level(self):
         cd = DotDict()
+        cd.set("a.b.c", "value")
+        assert cd.get("a.b.c") == "value"
+        assert cd.deep_copy() == {"a": {"b": {"c": "value"}}}
+
+    def test_set_through_a_non_dict_raises(self):
+        cd = DotDict(root={"a": 1})
         with pytest.raises(PathError):
-            cd.set("a.b.c", "value")
+            cd.set("a.b", "value")
+        with pytest.raises(PathError):
+            cd.pop("a.b")
+
+    def test_move(self):
+        cd = DotDict(root={"old": {"x": 1}})
+        cd.move("old.x", "new.deep.x")
+        assert cd.deep_copy() == {"old": {}, "new": {"deep": {"x": 1}}}
+
+    def test_wraps_root_without_copying(self):
+        root = {"a": 1}
+        DotDict(root).set("b.c", 2)
+        assert root == {"a": 1, "b": {"c": 2}}
 
     def test_getitem_setitem(self):
         cd = DotDict()
