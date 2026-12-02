@@ -17,8 +17,7 @@
 
 import json
 import logging
-import shutil
-from os.path import exists, dirname, abspath, basename, splitext, realpath
+from os.path import exists, dirname, abspath, basename, realpath
 
 from PyQt5.QtWidgets import QDialog, qApp, QMessageBox
 
@@ -26,7 +25,11 @@ from lisp import layout, __version__ as lisp_version, APP_DIR
 from lisp.command.stack import CommandsStack
 from lisp.core.configuration import Configuration, DummyConfiguration
 from lisp.core.exclusive_manager import ExclusiveManager
-from lisp.core.session import Session, SessionMigrator
+from lisp.core.session import (
+    Session,
+    SessionMigrator,
+    backup_session_file,
+)
 from lisp.core.signal import Signal
 from lisp.core.singleton import Singleton
 from lisp.core.util import filter_live_properties
@@ -293,20 +296,9 @@ class Application(metaclass=Singleton):
                     )
 
             if migrated:
-                session_base_name, ext = splitext(session_path)
-                backup_path = f"{session_base_name}.old{ext}"
-
-                # If the backup exists, find a new name
-                backup_path_num = 1
-                while exists(backup_path):
-                    backup_path = (
-                        f"{session_base_name}.old{backup_path_num}{ext}"
-                    )
-
-                # Move the old session file to the new path
-                shutil.move(session_path, backup_path)
-
-                # Save the migrated session in place of the old one
+                # Keep a copy of the original, then save the migrated
+                # session in place of it
+                backup_path = backup_session_file(session_path)
                 self.__save_to_file(session_path)
 
                 QMessageBox.warning(

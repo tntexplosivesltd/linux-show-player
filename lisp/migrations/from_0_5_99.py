@@ -11,6 +11,6 @@ def migrate(filename: str, session: DotDict):
     for cue in session["cues"]:
         match cue.get("next_action", ""):
             case "AutoNext":
-                cue["next-action"] = "TriggerAfterWait"
+                cue["next_action"] = "TriggerAfterWait"
             case "AutoFollow":
-                cue["next-action"] = "TriggerAfterEnd"
+                cue["next_action"] = "TriggerAfterEnd"

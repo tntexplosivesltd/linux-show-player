@@ -18,6 +18,7 @@
 import inspect
 import logging
 import os
+import shutil
 from collections.abc import Collection
 from importlib import import_module
 from pathlib import Path
@@ -78,6 +79,26 @@ class Session(HasInstanceProperties):
         self.cue_model.reset()
 
         self.finalized.emit()
+
+
+def backup_session_file(session_path: str) -> str:
+    """Copy a session file to the first free ``<name>.old[N]<ext>``.
+
+    Copies rather than moves, so if writing the migrated session back
+    to ``session_path`` then fails the original is still in place.
+
+    :return: the path of the backup that was written
+    """
+    base, ext = os.path.splitext(session_path)
+    backup_path = f"{base}.old{ext}"
+
+    backup_num = 1
+    while os.path.exists(backup_path):
+        backup_path = f"{base}.old{backup_num}{ext}"
+        backup_num += 1
+
+    shutil.copy2(session_path, backup_path)
+    return backup_path
 
 
 class SessionMigrator:
