@@ -4,7 +4,7 @@
   <context>
     <name>LayoutDescription</name>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="66" />
+      <location filename="../../../plugins/list_layout/layout.py" line="70" />
       <source>Organize the cues in a list</source>
       <translation type="unfinished" />
     </message>
@@ -12,17 +12,17 @@
   <context>
     <name>LayoutDetails</name>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="70" />
+      <location filename="../../../plugins/list_layout/layout.py" line="74" />
       <source>SHIFT + Space or Double-Click to edit a cue</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="73" />
+      <location filename="../../../plugins/list_layout/layout.py" line="77" />
       <source>To copy cues drag them while pressing CTRL</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="76" />
+      <location filename="../../../plugins/list_layout/layout.py" line="80" />
       <source>To move cues drag them</source>
       <translation type="unfinished" />
     </message>
@@ -30,7 +30,7 @@
   <context>
     <name>LayoutName</name>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="65" />
+      <location filename="../../../plugins/list_layout/layout.py" line="69" />
       <source>List Layout</source>
       <translation type="unfinished" />
     </message>
@@ -63,72 +63,72 @@
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="307" />
+      <location filename="../../../plugins/list_layout/layout.py" line="311" />
       <source>Selection mode</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="310" />
+      <location filename="../../../plugins/list_layout/layout.py" line="314" />
       <source>Show resize handles</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="313" />
+      <location filename="../../../plugins/list_layout/layout.py" line="317" />
       <source>Restore default size</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="316" />
+      <location filename="../../../plugins/list_layout/layout.py" line="320" />
       <source>Disable GO Key While Playing</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="319" />
+      <location filename="../../../plugins/list_layout/layout.py" line="323" />
       <source>Collapse all groups</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="322" />
+      <location filename="../../../plugins/list_layout/layout.py" line="326" />
       <source>Expand all groups</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="324" />
+      <location filename="../../../plugins/list_layout/layout.py" line="328" />
       <source>Find cue…</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="255" />
+      <location filename="../../../plugins/list_layout/layout.py" line="259" />
       <source>Clone cue</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="257" />
+      <location filename="../../../plugins/list_layout/layout.py" line="261" />
       <source>Clone selected</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="261" />
+      <location filename="../../../plugins/list_layout/layout.py" line="265" />
       <source>Remove cue</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="263" />
+      <location filename="../../../plugins/list_layout/layout.py" line="267" />
       <source>Remove selected</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="278" />
+      <location filename="../../../plugins/list_layout/layout.py" line="282" />
       <source>Ungroup</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="284" />
+      <location filename="../../../plugins/list_layout/layout.py" line="288" />
       <source>Group selected</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../plugins/list_layout/layout.py" line="723" />
+      <location filename="../../../plugins/list_layout/layout.py" line="737" />
       <source>Copy of {}</source>
       <translation type="unfinished" />
     </message>

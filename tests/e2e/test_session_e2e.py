@@ -18,7 +18,9 @@ Options:
 
 import json
 import os
+import stat
 import sys
+import tempfile
 import time
 
 sys.path.insert(
@@ -423,6 +425,79 @@ def test_10_legacy_index_column_hidden(t):
     )
 
 
+_SHOW_0_5 = {
+    "application": {"layout": "List Layout"},
+    "cues": [
+        {
+            "_type_": "StopAll",
+            "id": "legacy-cue-1",
+            "index": 0,
+            "name": "Legacy Stop",
+            "next_action": "AutoNext",
+        }
+    ],
+}
+
+
+def _load_legacy(path):
+    """session.load on a 0.5 show; returns the reloaded legacy cue's
+    next_action, or None if it did not appear."""
+    call("session.load", {"path": path})
+    deadline = time.time() + 10.0
+    while time.time() < deadline:
+        names = [c["name"] for c in call("cue.list")]
+        if names == ["Legacy Stop"]:
+            return cue_prop("legacy-cue-1", "next_action")
+        time.sleep(0.3)
+    return None
+
+
+def test_11_legacy_show_upgraded_on_load_not_rewritten(t):
+    """A 0.5 show is upgraded in memory: the load does not block on a
+    dialog, the file on disk is untouched, and a copy is kept. Loading
+    it again picks the next free backup name (.old, .old1, .old2)."""
+    print("\n=== Test 11: 0.5 show upgraded on load ===")
+
+    folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_")
+    path = os.path.join(folder, "old show.lsp")
+    original = json.dumps(_SHOW_0_5)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(original)
+
+    for n, backup in enumerate(
+        ("old show.old.lsp", "old show.old1.lsp", "old show.old2.lsp"), 1
+    ):
+        next_action = _load_legacy(path)
+        t.check(f"11.{n}: legacy cue loaded", next_action is not None)
+        t.check(
+            f"11.{n}: AutoNext migrated to TriggerAfterWait",
+            next_action == "TriggerAfterWait",
+        )
+        with open(path, encoding="utf-8") as f:
+            t.check(f"11.{n}: show file not rewritten", f.read() == original)
+        backup_path = os.path.join(folder, backup)
+        t.check(f"11.{n}: backup {backup!r} kept", os.path.exists(backup_path))
+
+    t.check("11: LiSP responsive after upgrades", call("ping") is not None)
+
+
+def test_12_legacy_show_in_read_only_folder_still_loads(t):
+    """No backup can be written, but the upgraded show still opens."""
+    print("\n=== Test 12: 0.5 show in a read-only folder ===")
+
+    folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_ro_")
+    path = os.path.join(folder, "old show.lsp")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(_SHOW_0_5, f)
+    os.chmod(folder, stat.S_IRUSR | stat.S_IXUSR)
+    try:
+        next_action = _load_legacy(path)
+        t.check("12: show loaded", next_action == "TriggerAfterWait")
+        t.check("12: no backup written", os.listdir(folder) == ["old show.lsp"])
+    finally:
+        os.chmod(folder, stat.S_IRWXU)
+
+
 # ── Suite entry point ──────────────────────────────────────────
 
 def run_tests(t):
@@ -475,6 +550,16 @@ def run_tests(t):
         test_10_legacy_index_column_hidden(t)
     except Exception as e:
         t.check(f"Test 10 error: {e}", False)
+
+    try:
+        test_11_legacy_show_upgraded_on_load_not_rewritten(t)
+    except Exception as e:
+        t.check(f"Test 11 error: {e}", False)
+
+    try:
+        test_12_legacy_show_in_read_only_folder_still_loads(t)
+    except Exception as e:
+        t.check(f"Test 12 error: {e}", False)
 
     stop_all()
 

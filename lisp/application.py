@@ -19,7 +19,7 @@ import json
 import logging
 from os.path import exists, dirname, abspath, basename, realpath
 
-from PyQt5.QtWidgets import QDialog, qApp, QMessageBox
+from PyQt5.QtWidgets import QDialog, qApp
 
 from lisp import layout, __version__ as lisp_version, APP_DIR
 from lisp.command.stack import CommandsStack
@@ -296,21 +296,42 @@ class Application(metaclass=Singleton):
                     )
 
             if migrated:
-                # Keep a copy of the original, then save the migrated
-                # session in place of it
-                backup_path = backup_session_file(session_path)
-                # session_file is the realpath'd path set above; the raw
-                # argument may be relative (e.g. `-f old.lsp`).
-                self.__save_to_file(self.session.session_file)
+                # Never rewrite the file during load: a cue that failed
+                # to load above would be dropped from it, and a
+                # read-only location would fail the whole load. The
+                # upgrade is written by the user's next save; keep a
+                # copy of the original for that, best effort.
+                try:
+                    backup = basename(backup_session_file(session_path))
+                except OSError:
+                    logger.exception(
+                        translate(
+                            "ApplicationError",
+                            'Unable to back up the session file "{}"',
+                        ).format(session_path)
+                    )
+                    backup = None
 
-                QMessageBox.warning(
-                    self.window,
-                    translate("ApplicationWarning", "Session Upgraded"),
-                    translate(
-                        "ApplicationWarning",
-                        "The opened session has been upgraded to a newer version. A backup named '{}' has been created at same location.",
-                    ).format(basename(backup_path)),
-                )
+                # A status-bar message, not a modal dialog: a dialog here
+                # blocks the load (and harness/automation callers) and
+                # runs a nested event loop before session_loaded fires.
+                if backup is not None:
+                    logger.warning(
+                        translate(
+                            "ApplicationWarning",
+                            "Session upgraded from an older version. It is "
+                            "saved in the new format when you save it; the "
+                            "original is kept as '{}'.",
+                        ).format(backup)
+                    )
+                else:
+                    logger.warning(
+                        translate(
+                            "ApplicationWarning",
+                            "Session upgraded from an older version. It is "
+                            "saved in the new format when you save it.",
+                        )
+                    )
 
             # Inform plugins that a new session has been loaded
             self.session_loaded.emit(self.session)

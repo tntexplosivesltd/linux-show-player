@@ -137,13 +137,18 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../../../application.py" line="317" />
+      <location filename="../../../application.py" line="340" />
       <source>Error while loading the session file "{}"</source>
       <translation type="unfinished" />
     </message>
     <message>
       <location filename="../../../application.py" line="292" />
       <source>Unable to create the cue "{}"</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../application.py" line="308" />
+      <source>Unable to back up the session file "{}"</source>
       <translation type="unfinished" />
     </message>
     <message>
@@ -155,14 +160,24 @@ This is likely because of corrupted data from a plugin. Try to revert recent cha
   <context>
     <name>ApplicationWarning</name>
     <message>
+      <location filename="../../../application.py" line="329" />
+      <source>Session upgraded from an older version. It is saved in the new format when you save it.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../../../application.py" line="320" />
+      <source>Session upgraded from an older version. It is saved in the new format when you save it; the original is kept as '{}'.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../../../application.py" line="306" />
       <source>Session Upgraded</source>
-      <translation type="unfinished" />
+      <translation type="obsolete" />
     </message>
     <message>
       <location filename="../../../application.py" line="307" />
       <source>The opened session has been upgraded to a newer version. A backup named '{}' has been created at same location.</source>
-      <translation type="unfinished" />
+      <translation type="obsolete" />
     </message>
   </context>
   <context>
