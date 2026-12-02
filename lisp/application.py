@@ -299,7 +299,9 @@ class Application(metaclass=Singleton):
                 # Keep a copy of the original, then save the migrated
                 # session in place of it
                 backup_path = backup_session_file(session_path)
-                self.__save_to_file(session_path)
+                # session_file is the realpath'd path set above; the raw
+                # argument may be relative (e.g. `-f old.lsp`).
+                self.__save_to_file(self.session.session_file)
 
                 QMessageBox.warning(
                     self.window,

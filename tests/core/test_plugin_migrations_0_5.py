@@ -62,3 +62,40 @@ def test_controller_midi_triggers_get_named_fields():
         "note_on channel=1 note=60 velocity=0 time=0",
         "Start",
     ]
+
+
+def test_gst_file_uri_with_hash_or_question_mark_keeps_full_name():
+    """0.5 stored "file://" + path unquoted: '#'/'?' are part of the
+    file name, not a URL fragment/query."""
+    assert (
+        gst_mig.to_relative_uri(
+            "/shows/show.lsp", "file:///shows/audio/Track #3 (live?).wav"
+        )
+        == "audio/Track #3 (live?).wav"
+    )
+
+
+def test_controller_malformed_trigger_is_skipped_not_fatal():
+    session = DotDict(
+        {
+            "cues": [
+                {
+                    "controller": {
+                        "midi": [
+                            ["note_on 1", "Start"],
+                            ["note_off 2 61", "Stop"],
+                        ],
+                    }
+                }
+            ]
+        }
+    )
+
+    controller_mig.migrate("show.lsp", session)
+
+    midi = session["cues"][0]["controller"]["midi"]
+    assert midi[0] == ["note_on 1", "Start"]
+    assert midi[1] == [
+        "note_off channel=2 note=61 velocity=0 time=0",
+        "Stop",
+    ]

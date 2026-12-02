@@ -22,9 +22,11 @@ def migrate_gst_media_cue(filename: str, cue: DotDict):
 
 
 def to_relative_uri(filename: str, uri: str):
-    _uri = urlsplit(uri)
-
-    if _uri.scheme == "file":
-        return os.path.relpath(_uri.path, start=os.path.dirname(filename))
+    if urlsplit(uri).scheme == "file":
+        # 0.5 built these as "file://" + path with no quoting, so a '#'
+        # or '?' in a file name is part of the path, not a fragment or
+        # query: take the raw remainder instead of urlsplit(uri).path.
+        path = uri[len("file://") :]
+        return os.path.relpath(path, start=os.path.dirname(filename))
 
     return uri
