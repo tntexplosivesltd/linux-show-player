@@ -18,6 +18,8 @@
 """Column reorder/toggle (upstream #69) as integrated into the fork."""
 
 from types import SimpleNamespace
+
+from PyQt5.QtCore import QPoint
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -166,3 +168,72 @@ def test_new_hidden_columns_win_over_legacy_key(layout, view):
 
 def test_legacy_key_is_not_saved_back(layout):
     assert "index_column_visible" not in layout.properties_names()
+
+
+# --- corrupt values in a show file ------------------------------------------
+
+
+@pytest.mark.parametrize("bad", [None, 3, "cue_index", {"a": 1}])
+def test_invalid_hidden_columns_shows_all_instead_of_failing(
+    layout, view, bad
+):
+    layout.hidden_columns = ["cue_number"]
+    layout.update_properties({"hidden_columns": bad})
+    assert layout.hidden_columns == []
+
+
+@pytest.mark.parametrize("bad", [None, 3, "status,name"])
+def test_invalid_columns_order_is_ignored(layout, view, bad):
+    layout.update_properties({"columns_order": bad})
+    assert view.columnOrder() == IDS
+
+
+# --- header context menu ----------------------------------------------------
+
+
+def _open_header_menu(view):
+    """Run the header menu without its blocking exec(); return
+    {action text: checked} for what it offered. (The QActions
+    themselves are deleted by columnMenu.clear() afterwards.)"""
+    offered = {}
+
+    def fake_exec(_pos):
+        offered.update(
+            {a.text(): a.isChecked() for a in view.columnMenu.actions()}
+        )
+
+    view.columnMenu.exec = fake_exec
+    view._CueListView__openHeaderMenu(QPoint(0, 0))
+    return offered
+
+
+def test_header_menu_offers_only_hideable_columns(view):
+    offered = _open_header_menu(view)
+    expected = {c.name for c in CueListView.COLUMNS if c.canHide}
+    assert set(offered) == expected
+    assert all(offered.values())
+    # Actions are cleared after each opening, not piled up.
+    assert view.columnMenu.actions() == []
+
+
+def test_header_menu_toggle_hides_right_column_after_reorder(view):
+    view.setColumnOrder(["status", "post_wait_time", "cue_index"])
+    post_wait = next(
+        c for c in CueListView.COLUMNS if c.id == "post_wait_time"
+    )
+
+    # Capture the action while the menu is "open", trigger it after.
+    action = {}
+
+    def fake_exec(_pos):
+        action["a"] = next(
+            a for a in view.columnMenu.actions() if a.text() == post_wait.name
+        )
+        action["a"].setChecked(False)
+        action["a"].triggered.emit(False)
+
+    view.columnMenu.exec = fake_exec
+    view._CueListView__openHeaderMenu(QPoint(0, 0))
+
+    assert view.isColumnHidden(_logical("post_wait_time"))
+    assert not view.isColumnHidden(_logical("cue_index"))

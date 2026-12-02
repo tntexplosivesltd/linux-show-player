@@ -15,6 +15,8 @@
 # You should have received a copy of the GNU General Public License
 # along with Linux Show Player.  If not, see <http://www.gnu.org/licenses/>.
 
+import logging
+
 from PyQt5.QtCore import QT_TRANSLATE_NOOP, Qt, QTimer
 from PyQt5.QtGui import QKeySequence
 from PyQt5.QtWidgets import QAction
@@ -42,6 +44,8 @@ from lisp.plugins.list_layout.find import (
 from lisp.ui.ui_utils import translate
 from lisp.ui.widgets.hotkeyedit import keyEventKeySequence
 
+
+logger = logging.getLogger(__name__)
 
 def _upgrade_legacy_properties(properties):
     """Translate layout properties saved before columns could be toggled.
@@ -519,10 +523,20 @@ class ListLayout(CueLayout):
 
     @columns_order.set
     def _set_column_order(self, column_order):
+        if not isinstance(column_order, list):
+            logger.warning(f"Ignoring invalid columns_order: {column_order!r}")
+            return
+
         self._view.listView.setColumnOrder(column_order)
 
     @hidden_columns.set
     def _set_hidden_columns(self, hidden_columns: list):
+        if not isinstance(hidden_columns, list):
+            logger.warning(
+                f"Ignoring invalid hidden_columns: {hidden_columns!r}"
+            )
+            hidden_columns = []
+
         for i, column in enumerate(CueListView.COLUMNS):
             if column.canHide and column.id in hidden_columns:
                 self._view.listView.hideColumn(i)
