@@ -203,7 +203,7 @@ def run_tests(t):
 
     _set_disabled(ids[0], True)
 
-    session_path = "/tmp/lisp_disabled_e2e_session.lsp"
+    session_path = "/tmp/lisp_disabled_e2e_session.lspe"
     call("session.save", {"path": session_path})
 
     stop_lisp()

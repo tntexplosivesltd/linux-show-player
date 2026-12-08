@@ -7,4 +7,4 @@ Exec=linux-show-player -f %u
 Icon=linuxshowplayer
 Type=Application
 Categories=AudioVideo;Audio;Player;
-MimeType=application/x-linuxshowplayer;
+MimeType=application/x-linuxshowplayer-extended;application/x-linuxshowplayer;

@@ -776,7 +776,7 @@ def test_8_exclusive(ids, group_id):
 def test_9_save_load(ids, group_id):
     print("\n═══ Test 9: Save/Load ═══")
 
-    save_path = "/tmp/lisp_group_test_session.lsp"
+    save_path = "/tmp/lisp_group_test_session.lspe"
 
     call("cue.set_property", {
         "id": group_id, "property": "crossfade",
@@ -940,7 +940,7 @@ def test_11_collapse_persist(ids, group_id):
           cue_prop(group_id, "collapsed") is True)
 
     # 11c: Save and reload — collapsed persists
-    save_path = "/tmp/lisp_collapse_test_session.lsp"
+    save_path = "/tmp/lisp_collapse_test_session.lspe"
     call("session.save", {"path": save_path})
     time.sleep(0.5)
 
@@ -1202,7 +1202,7 @@ def test_15_playlist_shuffle(ids, group_id):
 
     # 15g: Save/load — children should be re-shuffled
     order_before_save = cue_prop(group_id, "children")
-    save_path = "/tmp/lisp_shuffle_test_session.lsp"
+    save_path = "/tmp/lisp_shuffle_test_session.lspe"
     call("session.save", {"path": save_path})
     call("session.load", {"path": save_path})
 

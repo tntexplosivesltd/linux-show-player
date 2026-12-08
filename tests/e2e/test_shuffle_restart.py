@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from tests.e2e.helpers import call, start_lisp, stop_lisp  # noqa: E402
 
 STARTUP_TIMEOUT = 20
-SESSION_PATH = "/tmp/lisp_shuffle_restart_session.lsp"
+SESSION_PATH = "/tmp/lisp_shuffle_restart_session.lspe"
 
 _pass = 0
 _fail = 0

@@ -31,7 +31,7 @@ from tests.e2e.helpers import (  # noqa: E402
     wait_state,
 )
 
-SAVE_PATH = "/tmp/lisp_collection_cue_e2e_test.lsp"
+SAVE_PATH = "/tmp/lisp_collection_cue_e2e_test.lspe"
 
 
 def _add_collection(name, targets):

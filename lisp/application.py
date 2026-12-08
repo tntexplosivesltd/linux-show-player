@@ -29,6 +29,7 @@ from lisp.core.session import (
     Session,
     SessionMigrator,
     backup_session_file,
+    is_legacy_session_file,
 )
 from lisp.core.signal import Signal
 from lisp.core.singleton import Singleton
@@ -206,6 +207,20 @@ class Application(metaclass=Singleton):
 
     def __save_to_file(self, session_file):
         """Save the current session into a file."""
+        if is_legacy_session_file(session_file):
+            # Upstream LiSP opens .lsp files and would drop the cues it
+            # doesn't know; the fork only ever writes .lspe. Log, don't
+            # raise: this runs as a Qt slot, where an exception aborts.
+            logger.error(
+                translate(
+                    "ApplicationError",
+                    'Not saving to "{}": Linux Show Player Extended saves '
+                    "sessions as .lspe, so the original LiSP show is "
+                    "left unchanged.",
+                ).format(session_file)
+            )
+            return
+
         self.session.session_file = session_file
 
         # Get session settings
@@ -295,7 +310,19 @@ class Application(metaclass=Singleton):
                         ).format(name)
                     )
 
-            if migrated:
+            if migrated and is_legacy_session_file(session_path):
+                # Save never writes back to an upstream .lsp file (it
+                # asks for a new .lspe one), so the original is safe
+                # as it is and a backup copy would only be clutter.
+                logger.warning(
+                    translate(
+                        "ApplicationWarning",
+                        "Session upgraded from an older version. Saving "
+                        "writes a new .lspe file; the original .lsp file "
+                        "is not changed.",
+                    )
+                )
+            elif migrated:
                 # Never rewrite the file during load: a cue that failed
                 # to load above would be dropped from it, and a
                 # read-only location would fail the whole load. The

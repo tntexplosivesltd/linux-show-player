@@ -18,7 +18,7 @@ poetry run linux-show-player
 poetry run linux-show-player -l debug
 
 # Run with a session file
-poetry run linux-show-player -f /path/to/session.lsp
+poetry run linux-show-player -f /path/to/session.lspe   # .lsp (upstream LiSP shows) opens too
 
 # Lint (Ruff, configured in pyproject.toml: 80 char lines, py39 target)
 poetry run ruff check lisp/

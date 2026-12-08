@@ -25,6 +25,10 @@ from lisp.command.model import (
     ModelAddItemsCommand,
     ModelMoveItemsCommand,
 )
+from lisp.core.session import (
+    SESSION_EXTENSION,
+    is_session_file,
+)
 from lisp.cues.cue import CueAction
 from lisp.plugins.test_harness.dispatcher import AppError
 from lisp.plugins.test_harness.qt_invoke import invoke_on_main_thread
@@ -97,8 +101,9 @@ def register_all(dispatcher, app, signal_manager):
         path = params.get("path")
         if not path:
             raise AppError("path is required")
-        if not path.endswith(".lsp"):
-            raise AppError("path must end with .lsp")
+        # Same rule as the UI: the fork never writes an upstream .lsp.
+        if not path.lower().endswith(SESSION_EXTENSION):
+            raise AppError(f"path must end with {SESSION_EXTENSION}")
 
         def do_save():
             app._Application__save_to_file(path)
@@ -110,8 +115,8 @@ def register_all(dispatcher, app, signal_manager):
         path = params.get("path")
         if not path:
             raise AppError("path is required")
-        if not path.endswith(".lsp"):
-            raise AppError("path must end with .lsp")
+        if not is_session_file(path):
+            raise AppError("path must end with .lspe or .lsp")
 
         def do_load():
             app._Application__load_from_file(path)

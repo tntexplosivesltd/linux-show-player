@@ -285,7 +285,7 @@ def run_tests(t):
 
     import tempfile
     save_path = tempfile.NamedTemporaryFile(
-        suffix=".lsp", delete=False,
+        suffix=".lspe", delete=False,
     ).name
     call("session.save", {"path": save_path})
     time.sleep(0.3)

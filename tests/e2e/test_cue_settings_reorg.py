@@ -49,7 +49,7 @@ from tests.e2e.helpers import (  # noqa: E402
 from tests.e2e import helpers as _h  # noqa: E402
 
 
-SAVE_PATH = "/tmp/lisp_cue_settings_reorg_test.lsp"
+SAVE_PATH = "/tmp/lisp_cue_settings_reorg_test.lspe"
 
 
 # ── Canonical expectations ────────────────────────────────────
