@@ -28,6 +28,8 @@ main thread makes ``has_session=True`` mean the load fully finished.
 
 from types import SimpleNamespace
 
+import pytest
+
 from lisp.plugins.test_harness import handlers
 from lisp.plugins.test_harness.dispatcher import Dispatcher
 
@@ -93,21 +95,23 @@ def _file_app(monkeypatch):
     return app, calls
 
 
-def test_session_save_writes_lspe(monkeypatch):
+@pytest.mark.parametrize("path", ["/s/a.lspe", "/s/a.LSPE"])
+def test_session_save_writes_lspe(monkeypatch, path):
     app, calls = _file_app(monkeypatch)
 
-    resp = _call(_dispatcher(app), "session.save", {"path": "/s/a.lspe"})
+    resp = _call(_dispatcher(app), "session.save", {"path": path})
 
     assert resp["result"] == {"ok": True}
-    assert calls == [("save", "/s/a.lspe")]
+    assert calls == [("save", path)]
 
 
-def test_session_save_refuses_upstream_lsp(monkeypatch):
+@pytest.mark.parametrize("path", ["/s/a.lsp", "/s/a.LSP", "/s/a"])
+def test_session_save_refuses_upstream_lsp(monkeypatch, path):
     # The fork never writes .lsp, so the official LiSP never opens a
     # show with cues it doesn't know.
     app, calls = _file_app(monkeypatch)
 
-    resp = _call(_dispatcher(app), "session.save", {"path": "/s/a.lsp"})
+    resp = _call(_dispatcher(app), "session.save", {"path": path})
 
     assert "error" in resp
     assert ".lspe" in resp["error"]["message"]
@@ -118,9 +122,10 @@ def test_session_load_accepts_both_extensions(monkeypatch):
     app, calls = _file_app(monkeypatch)
     d = _dispatcher(app)
 
-    assert _call(d, "session.load", {"path": "/s/a.lspe"})["result"]
-    assert _call(d, "session.load", {"path": "/s/b.lsp"})["result"]
-    assert calls == [("load", "/s/a.lspe"), ("load", "/s/b.lsp")]
+    paths = ["/s/a.lspe", "/s/b.lsp", "/s/c.LSPE", "/s/d.LSP"]
+    for path in paths:
+        assert _call(d, "session.load", {"path": path})["result"]
+    assert calls == [("load", path) for path in paths]
 
 
 def test_session_load_refuses_other_files(monkeypatch):

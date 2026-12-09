@@ -364,15 +364,17 @@ class MainWindow(QMainWindow, metaclass=QSingleton):
             caption=caption,
             filter=translate("MainWindow", "Show files (*.lspe)"),
             directory=directory,
+            # Qt would ask about the name as typed, e.g. "replace
+            # show.lsp?", but show.lspe is what gets written. Ask here,
+            # once, about the file that will really be replaced.
+            options=QFileDialog.DontConfirmOverwrite,
         )
 
         if not chosen:
             return None
 
         path = with_session_extension(chosen)
-        # The dialog only confirmed overwriting the name as typed; if
-        # the extension changed it, a different file may be replaced.
-        if path != chosen and os.path.exists(path):
+        if os.path.exists(path):
             answer = QMessageBox.question(
                 self,
                 translate("MainWindow", "Replace show?"),
@@ -540,7 +542,7 @@ class MainWindow(QMainWindow, metaclass=QSingleton):
         # back to it: Save asks for a new .lspe file instead.
         if session_file and not is_legacy_session_file(session_file):
             self.save_session.emit(session_file)
-            return True
+            return self.__savedOk()
         else:
             return self.__saveWithName()
 
@@ -549,9 +551,18 @@ class MainWindow(QMainWindow, metaclass=QSingleton):
 
         if path is not None:
             self.save_session.emit(path)
-            return True
+            return self.__savedOk()
 
         return False
+
+    def __savedOk(self):
+        """True if the save just emitted was written.
+
+        save_session runs its slot synchronously and a failed save
+        leaves the session unsaved; New, Open and Quit must not throw
+        the session away after a save that failed.
+        """
+        return self._app.commands_stack.is_saved()
 
     def __openSession(self):
         path = self.getOpenSessionFile()

@@ -519,6 +519,32 @@ def test_11b_old_lspe_show_upgraded_keeps_backups(t):
         )
 
 
+def test_11c_lsp_symlink_to_old_lspe_keeps_backup(t):
+    """Save writes to the resolved path, so the backup decision uses it
+    too: a show.lsp symlink to an old .lspe show still gets the backup
+    that show's next Save relies on."""
+    print("\n=== Test 11c: .lsp symlink to an old .lspe show ===")
+
+    folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_link_")
+    real = os.path.join(folder, "real show.lspe")
+    link = os.path.join(folder, "link.lsp")
+    with open(real, "w", encoding="utf-8") as f:
+        json.dump(_SHOW_0_5, f)
+    os.symlink(real, link)
+
+    next_action = _load_legacy(link)
+    t.check("11c: show loaded", next_action == "TriggerAfterWait")
+    t.check(
+        "11c: backup kept next to the real .lspe",
+        os.path.exists(os.path.join(folder, "real show.old.lspe")),
+    )
+    info = call("session.info")
+    t.check(
+        "11c: session points at the real .lspe",
+        info.get("session_file") == os.path.realpath(real),
+    )
+
+
 def test_12_legacy_show_in_read_only_folder_still_loads(t):
     """No backup can be written, but the upgraded show still opens.
     Uses .lspe: an upstream .lsp show never gets a backup anyway."""
@@ -601,6 +627,11 @@ def run_tests(t):
         test_11b_old_lspe_show_upgraded_keeps_backups(t)
     except Exception as e:
         t.check(f"Test 11b error: {e}", False)
+
+    try:
+        test_11c_lsp_symlink_to_old_lspe_keeps_backup(t)
+    except Exception as e:
+        t.check(f"Test 11c error: {e}", False)
 
     try:
         test_12_legacy_show_in_read_only_folder_still_loads(t)
