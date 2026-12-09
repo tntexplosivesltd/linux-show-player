@@ -125,7 +125,7 @@ def run_tests(t):
     time.sleep(0.5)
 
     # 6. Roundtrip via session save/load
-    save_path = "/tmp/lisp_nested_groups_roundtrip.lsp"
+    save_path = "/tmp/lisp_nested_groups_roundtrip.lspe"
     call("session.save", {"path": save_path})
     call("session.load", {"path": save_path})
     time.sleep(0.5)

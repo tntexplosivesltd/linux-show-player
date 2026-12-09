@@ -28,7 +28,7 @@ from tests.e2e.helpers import (  # noqa: E402
     stop_all,
 )
 
-SAVE_PATH = "/tmp/lisp_undo_redo_e2e_test.lsp"
+SAVE_PATH = "/tmp/lisp_undo_redo_e2e_test.lspe"
 
 
 # ── Poll helpers ───────────────────────────────────────────────

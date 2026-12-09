@@ -12,8 +12,8 @@ Some of the shortcuts may be different, depending on the used language and deskt
 Settings and operations related to the current session
 
 * **New session:** ``[CTRL+N]`` Open a new (empty) session, if the current session is not saved a confirmation dialog is shown.
-* **Open:** ``[CTRL+O]`` Open a saved session, if the current session is not saved a confirmation dialog is shown.
-* **Save session:** ``[CTRL+S]`` Save the current session.
+* **Open:** ``[CTRL+O]`` Open a saved session (`.lspe`, or an original Linux Show Player `.lsp` show), if the current session is not saved a confirmation dialog is shown.
+* **Save session:** ``[CTRL+S]`` Save the current session. Sessions are saved as `.lspe` files. A show opened from an original Linux Show Player `.lsp` file is never written back to it: Save asks for a new `.lspe` file and leaves the `.lsp` file unchanged.
 * **Save as:** ``[CTRL+SHIFT+S]`` Save the current session in a new files.
 * **Preferences:** Open the application settings dialog.
 * **Toggle fullscreen:** Enable/Disable fullscreen mode.

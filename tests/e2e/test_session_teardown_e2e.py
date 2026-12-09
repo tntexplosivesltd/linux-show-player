@@ -236,7 +236,7 @@ def test_2_load_session_releases_projection(t):
     # Build and save the session we will switch *to*.
     new_session()
     add_image(media("image_b.png"))
-    call("session.save", {"path": media("with_image.lsp")})
+    call("session.save", {"path": media("with_image.lspe")})
 
     # Fresh session with a different image, left running.
     new_session()
@@ -249,7 +249,7 @@ def test_2_load_session_releases_projection(t):
         "2: old image interrupted/stopped by session.load",
         stopped_by_teardown(
             old_image,
-            lambda: call("session.load", {"path": media("with_image.lsp")}),
+            lambda: call("session.load", {"path": media("with_image.lspe")}),
         ),
     )
 
@@ -294,7 +294,7 @@ def test_4_fading_image_does_not_wedge_projection(t):
 
     new_session()
     add_image(media("image_b.png"))
-    call("session.save", {"path": media("with_image.lsp")})
+    call("session.save", {"path": media("with_image.lspe")})
 
     new_session()
     fading = add_image(media("image_a.png"))
@@ -311,7 +311,7 @@ def test_4_fading_image_does_not_wedge_projection(t):
         "4: fading image interrupted/stopped by session.load",
         stopped_by_teardown(
             fading,
-            lambda: call("session.load", {"path": media("with_image.lsp")}),
+            lambda: call("session.load", {"path": media("with_image.lspe")}),
         ),
     )
 

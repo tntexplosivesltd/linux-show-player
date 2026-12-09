@@ -109,7 +109,7 @@ def run_tests(t):
     )
 
     # --- Scenario 5: save / reload preserves numbers ---
-    fd, save_path = tempfile.mkstemp(suffix=".lsp")
+    fd, save_path = tempfile.mkstemp(suffix=".lspe")
     os.close(fd)
     try:
         call("session.save", {"path": save_path})

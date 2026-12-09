@@ -28,7 +28,7 @@ from tests.e2e.helpers import (  # noqa: E402
     setup_with_tones,
 )
 
-SAVE_PATH = "/tmp/lisp_volume_control_e2e_test.lsp"
+SAVE_PATH = "/tmp/lisp_volume_control_e2e_test.lspe"
 
 
 def _wait_for_vc(timeout=5.0):

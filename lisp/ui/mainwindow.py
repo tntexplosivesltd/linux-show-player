@@ -40,6 +40,10 @@ from PyQt5.QtWidgets import (
 )
 
 from lisp.command.layout import LayoutAutoInsertCuesCommand
+from lisp.core.session import (
+    is_legacy_session_file,
+    with_session_extension,
+)
 from lisp.core.singleton import QSingleton
 from lisp.cues.media_cue import MediaCue
 from lisp.ui.about import About
@@ -325,7 +329,8 @@ class MainWindow(QMainWindow, metaclass=QSingleton):
     def getOpenSessionFile(self):
         path, _ = QFileDialog.getOpenFileName(
             self,
-            filter="*.lsp",
+            # .lsp too: the fork opens upstream LiSP shows.
+            filter=translate("MainWindow", "Show files (*.lspe *.lsp)"),
             directory=self._app.conf.get("session.lastPath", os.getenv("HOME")),
         )
 
@@ -336,22 +341,53 @@ class MainWindow(QMainWindow, metaclass=QSingleton):
             return path
 
     def getSaveSessionFile(self):
-        if self._app.session.session_file:
-            directory = self._app.session.dir()
+        session = self._app.session
+        caption = translate("MainWindow", "Save session")
+        if session.session_file:
+            # Suggest the current name, with the extension the fork
+            # saves under (an upstream show.lsp suggests show.lspe).
+            directory = with_session_extension(
+                os.path.join(session.dir(), session.name())
+            )
+            if is_legacy_session_file(session.session_file):
+                caption = translate(
+                    "MainWindow",
+                    "Save as a new .lspe show (the .lsp file is not changed)",
+                )
         else:
             directory = self._app.conf.get(
                 "session.lastPath", os.getenv("HOME")
             )
 
-        path, _ = QFileDialog.getSaveFileName(
-            parent=self, filter="*.lsp", directory=directory
+        chosen, _ = QFileDialog.getSaveFileName(
+            parent=self,
+            caption=caption,
+            filter=translate("MainWindow", "Show files (*.lspe)"),
+            directory=directory,
+            # Qt would ask about the name as typed, e.g. "replace
+            # show.lsp?", but show.lspe is what gets written. Ask here,
+            # once, about the file that will really be replaced.
+            options=QFileDialog.DontConfirmOverwrite,
         )
 
-        if path:
-            if not path.endswith(".lsp"):
-                path += ".lsp"
+        if not chosen:
+            return None
 
-            return path
+        path = with_session_extension(chosen)
+        if os.path.exists(path):
+            answer = QMessageBox.question(
+                self,
+                translate("MainWindow", "Replace show?"),
+                translate(
+                    "MainWindow", '"{}" already exists. Replace it?'
+                ).format(os.path.basename(path)),
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            if answer != QMessageBox.Yes:
+                return None
+
+        return path
 
     def setFullScreen(self, enable):
         if enable:
@@ -501,9 +537,12 @@ class MainWindow(QMainWindow, metaclass=QSingleton):
         # Commit any pending inspector edit so it lands in the
         # undo history before the session is serialised.
         self.inspectorPanel.flush()
-        if self._app.session.session_file:
-            self.save_session.emit(self._app.session.session_file)
-            return True
+        session_file = self._app.session.session_file
+        # A show opened from an upstream .lsp file is never written
+        # back to it: Save asks for a new .lspe file instead.
+        if session_file and not is_legacy_session_file(session_file):
+            self.save_session.emit(session_file)
+            return self.__savedOk()
         else:
             return self.__saveWithName()
 
@@ -512,9 +551,18 @@ class MainWindow(QMainWindow, metaclass=QSingleton):
 
         if path is not None:
             self.save_session.emit(path)
-            return True
+            return self.__savedOk()
 
         return False
+
+    def __savedOk(self):
+        """True if the save just emitted was written.
+
+        save_session runs its slot synchronously and a failed save
+        leaves the session unsaved; New, Open and Quit must not throw
+        the session away after a save that failed.
+        """
+        return self._app.commands_stack.is_saved()
 
     def __openSession(self):
         path = self.getOpenSessionFile()

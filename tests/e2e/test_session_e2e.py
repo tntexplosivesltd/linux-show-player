@@ -35,8 +35,8 @@ from tests.e2e.helpers import (  # noqa: E402
     stop_all,
 )
 
-SAVE_PATH = "/tmp/lisp_session_e2e_test.lsp"
-SAVE_PATH_2 = "/tmp/lisp_session_e2e_test2.lsp"
+SAVE_PATH = "/tmp/lisp_session_e2e_test.lspe"
+SAVE_PATH_2 = "/tmp/lisp_session_e2e_test2.lspe"
 
 
 # ── Poll helpers ───────────────────────────────────────────────
@@ -452,11 +452,11 @@ def _load_legacy(path):
     return None
 
 
-def test_11_legacy_show_upgraded_on_load_not_rewritten(t):
-    """A 0.5 show is upgraded in memory: the load does not block on a
-    dialog, the file on disk is untouched, and a copy is kept. Loading
-    it again picks the next free backup name (.old, .old1, .old2)."""
-    print("\n=== Test 11: 0.5 show upgraded on load ===")
+def test_11_upstream_show_upgraded_on_load_never_written(t):
+    """A 0.5 upstream .lsp show is upgraded in memory: the load does
+    not block on a dialog, and the .lsp file is never written to. The
+    fork saves it only as a new .lspe file, so no backup is made."""
+    print("\n=== Test 11: 0.5 upstream show upgraded on load ===")
 
     folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_")
     path = os.path.join(folder, "old show.lsp")
@@ -464,36 +464,103 @@ def test_11_legacy_show_upgraded_on_load_not_rewritten(t):
     with open(path, "w", encoding="utf-8") as f:
         f.write(original)
 
-    for n, backup in enumerate(
-        ("old show.old.lsp", "old show.old1.lsp", "old show.old2.lsp"), 1
-    ):
+    for n in (1, 2):
         next_action = _load_legacy(path)
         t.check(f"11.{n}: legacy cue loaded", next_action is not None)
         t.check(
             f"11.{n}: AutoNext migrated to TriggerAfterWait",
             next_action == "TriggerAfterWait",
         )
-        with open(path, encoding="utf-8") as f:
-            t.check(f"11.{n}: show file not rewritten", f.read() == original)
-        backup_path = os.path.join(folder, backup)
-        t.check(f"11.{n}: backup {backup!r} kept", os.path.exists(backup_path))
+        t.check(
+            f"11.{n}: no backup copy next to the .lsp",
+            os.listdir(folder) == ["old show.lsp"],
+        )
 
+    try:
+        call("session.save", {"path": path})
+        refused = False
+    except RuntimeError as e:
+        refused = ".lspe" in str(e)
+    t.check("11: saving over the .lsp is refused", refused)
+
+    new_path = os.path.join(folder, "old show.lspe")
+    call("session.save", {"path": new_path})
+    t.check("11: saved as a new .lspe", os.path.exists(new_path))
+    with open(path, encoding="utf-8") as f:
+        t.check("11: .lsp file unchanged", f.read() == original)
     t.check("11: LiSP responsive after upgrades", call("ping") is not None)
 
 
+def test_11b_old_lspe_show_upgraded_keeps_backups(t):
+    """An .lspe show from an older version is saved back to the same
+    file, so the load keeps a copy, picking the next free backup name
+    each time (.old, .old1, .old2)."""
+    print("\n=== Test 11b: old .lspe show upgraded on load ===")
+
+    folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_lspe_")
+    path = os.path.join(folder, "old show.lspe")
+    original = json.dumps(_SHOW_0_5)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(original)
+
+    for n, backup in enumerate(
+        ("old show.old.lspe", "old show.old1.lspe", "old show.old2.lspe"), 1
+    ):
+        next_action = _load_legacy(path)
+        t.check(
+            f"11b.{n}: AutoNext migrated to TriggerAfterWait",
+            next_action == "TriggerAfterWait",
+        )
+        with open(path, encoding="utf-8") as f:
+            t.check(f"11b.{n}: show file not rewritten", f.read() == original)
+        backup_path = os.path.join(folder, backup)
+        t.check(
+            f"11b.{n}: backup {backup!r} kept", os.path.exists(backup_path)
+        )
+
+
+def test_11c_lsp_symlink_to_old_lspe_keeps_backup(t):
+    """Save writes to the resolved path, so the backup decision uses it
+    too: a show.lsp symlink to an old .lspe show still gets the backup
+    that show's next Save relies on."""
+    print("\n=== Test 11c: .lsp symlink to an old .lspe show ===")
+
+    folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_link_")
+    real = os.path.join(folder, "real show.lspe")
+    link = os.path.join(folder, "link.lsp")
+    with open(real, "w", encoding="utf-8") as f:
+        json.dump(_SHOW_0_5, f)
+    os.symlink(real, link)
+
+    next_action = _load_legacy(link)
+    t.check("11c: show loaded", next_action == "TriggerAfterWait")
+    t.check(
+        "11c: backup kept next to the real .lspe",
+        os.path.exists(os.path.join(folder, "real show.old.lspe")),
+    )
+    info = call("session.info")
+    t.check(
+        "11c: session points at the real .lspe",
+        info.get("session_file") == os.path.realpath(real),
+    )
+
+
 def test_12_legacy_show_in_read_only_folder_still_loads(t):
-    """No backup can be written, but the upgraded show still opens."""
-    print("\n=== Test 12: 0.5 show in a read-only folder ===")
+    """No backup can be written, but the upgraded show still opens.
+    Uses .lspe: an upstream .lsp show never gets a backup anyway."""
+    print("\n=== Test 12: old .lspe show in a read-only folder ===")
 
     folder = tempfile.mkdtemp(prefix="lisp_e2e_legacy_ro_")
-    path = os.path.join(folder, "old show.lsp")
+    path = os.path.join(folder, "old show.lspe")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(_SHOW_0_5, f)
     os.chmod(folder, stat.S_IRUSR | stat.S_IXUSR)
     try:
         next_action = _load_legacy(path)
         t.check("12: show loaded", next_action == "TriggerAfterWait")
-        t.check("12: no backup written", os.listdir(folder) == ["old show.lsp"])
+        t.check(
+            "12: no backup written", os.listdir(folder) == ["old show.lspe"]
+        )
     finally:
         os.chmod(folder, stat.S_IRWXU)
 
@@ -552,9 +619,19 @@ def run_tests(t):
         t.check(f"Test 10 error: {e}", False)
 
     try:
-        test_11_legacy_show_upgraded_on_load_not_rewritten(t)
+        test_11_upstream_show_upgraded_on_load_never_written(t)
     except Exception as e:
         t.check(f"Test 11 error: {e}", False)
+
+    try:
+        test_11b_old_lspe_show_upgraded_keeps_backups(t)
+    except Exception as e:
+        t.check(f"Test 11b error: {e}", False)
+
+    try:
+        test_11c_lsp_symlink_to_old_lspe_keeps_backup(t)
+    except Exception as e:
+        t.check(f"Test 11c error: {e}", False)
 
     try:
         test_12_legacy_show_in_read_only_folder_still_loads(t)

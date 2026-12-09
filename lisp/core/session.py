@@ -81,6 +81,40 @@ class Session(HasInstanceProperties):
         self.finalized.emit()
 
 
+#: Extension of the session files this fork writes.
+SESSION_EXTENSION = ".lspe"
+#: Extension of upstream Linux Show Player sessions. The fork opens
+#: them but never writes to them, so the official LiSP never opens a
+#: show containing cues it doesn't know.
+LEGACY_SESSION_EXTENSION = ".lsp"
+
+
+def is_legacy_session_file(path: str) -> bool:
+    """True if `path` names an upstream (``.lsp``) session file."""
+    return path.lower().endswith(LEGACY_SESSION_EXTENSION)
+
+
+def is_session_file(path: str) -> bool:
+    """True if `path` has an extension this fork can open."""
+    lower = path.lower()
+    return lower.endswith(SESSION_EXTENSION) or lower.endswith(
+        LEGACY_SESSION_EXTENSION
+    )
+
+
+def with_session_extension(path: str) -> str:
+    """Return `path` with the extension this fork saves under.
+
+    A ``.lsp`` extension is replaced rather than appended to, so a
+    name taken from an upstream show becomes ``name.lspe``.
+    """
+    if path.lower().endswith(SESSION_EXTENSION):
+        return path
+    if is_legacy_session_file(path):
+        path = path[: -len(LEGACY_SESSION_EXTENSION)]
+    return path + SESSION_EXTENSION
+
+
 def backup_session_file(session_path: str) -> str:
     """Copy a session file to the first free ``<name>.old[N]<ext>``.
 

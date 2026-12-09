@@ -29,7 +29,7 @@ from tests.e2e.helpers import (  # noqa: E402
     wait_state,
 )
 
-SAVE_PATH = "/tmp/lisp_index_action_cue_e2e.lsp"
+SAVE_PATH = "/tmp/lisp_index_action_cue_e2e.lspe"
 
 
 def _sorted_cues():

@@ -344,7 +344,7 @@ golden path and breaks the next time you open the session file. The
 canonical guard, taken from the SeekCue suite:
 
 ```python
-SAVE_PATH = "/tmp/lisp_<feature>_e2e_test.lsp"
+SAVE_PATH = "/tmp/lisp_<feature>_e2e_test.lspe"
 
 call("session.save", {"path": SAVE_PATH})
 call("session.load", {"path": SAVE_PATH})

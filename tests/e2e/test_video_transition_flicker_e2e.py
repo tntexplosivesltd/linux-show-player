@@ -67,7 +67,7 @@ from helpers import (  # noqa: E402
 MEDIA_DIR = "/tmp/lisp_test_flicker"
 CLIP_A = os.path.join(MEDIA_DIR, "flicker_a.mp4")
 CLIP_B = os.path.join(MEDIA_DIR, "flicker_b.mp4")
-SESSION = os.path.join(MEDIA_DIR, "flicker_loop.lsp")
+SESSION = os.path.join(MEDIA_DIR, "flicker_loop.lspe")
 FPS = 60
 CUE_SECONDS = 4
 DARK = 45          # luma below this = black

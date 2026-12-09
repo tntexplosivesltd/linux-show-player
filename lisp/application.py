@@ -29,6 +29,7 @@ from lisp.core.session import (
     Session,
     SessionMigrator,
     backup_session_file,
+    is_legacy_session_file,
 )
 from lisp.core.signal import Signal
 from lisp.core.singleton import Singleton
@@ -205,7 +206,31 @@ class Application(metaclass=Singleton):
             self.__commands_stack.clear()
 
     def __save_to_file(self, session_file):
-        """Save the current session into a file."""
+        """Save the current session into a file.
+
+        :return: True if the file was written. Callers that connect
+            through a Qt signal can't see this; they check
+            ``commands_stack.is_saved()`` instead.
+        """
+        if is_legacy_session_file(session_file):
+            # Upstream LiSP opens .lsp files and would drop the cues it
+            # doesn't know; the fork only ever writes .lspe. Log, don't
+            # raise: this runs as a Qt slot, where an exception aborts.
+            logger.error(
+                translate(
+                    "ApplicationError",
+                    'Not saving to "{}": Linux Show Player Extended saves '
+                    "sessions as .lspe, so the original LiSP show is "
+                    "left unchanged.",
+                ).format(session_file)
+            )
+            return False
+
+        # Cue properties store media paths relative to the session
+        # file, so the new path must be set before serialising. Undo
+        # it if the save fails, so the title and the next Save don't
+        # point at a file that was never written.
+        previous_file = self.session.session_file
         self.session.session_file = session_file
 
         # Get session settings
@@ -246,18 +271,33 @@ class Application(metaclass=Singleton):
                     " Try to revert recent changes to cues or settings, and save the file again.",
                 ).format(session_file)
             )
+            self.session.session_file = previous_file
+            return False
 
-        else:
+        try:
             with open(session_file, mode="w", encoding="utf-8") as file:
                 file.write(session_json)
+        except OSError:
+            # E.g. a read-only folder: Save on an upstream .lsp show
+            # creates a new .lspe file next to it. Log, don't raise:
+            # this runs as a Qt slot, where an exception aborts LiSP.
+            logger.exception(
+                translate(
+                    "ApplicationError",
+                    'Unable to save the session to "{}"',
+                ).format(session_file)
+            )
+            self.session.session_file = previous_file
+            return False
 
-            # Save last session path
-            self.conf.set("session.lastPath", dirname(session_file))
-            self.conf.write()
+        # Save last session path
+        self.conf.set("session.lastPath", dirname(session_file))
+        self.conf.write()
 
-            # Set the session as saved
-            self.commands_stack.set_saved()
-            self.window.updateWindowTitle()
+        # Set the session as saved
+        self.commands_stack.set_saved()
+        self.window.updateWindowTitle()
+        return True
 
     def __load_from_file(self, session_path):
         """Load a saved session from file"""
@@ -276,7 +316,11 @@ class Application(metaclass=Singleton):
                 layout.get_layout(session_dict["session"]["layout_type"])
             )
             self.session.update_properties(session_dict["session"])
-            self.session.session_file = realpath(abspath(session_path))
+            # Save writes to the resolved path, so decide on backups
+            # from it too: a show.lsp symlink to an old .lspe show must
+            # still get the backup its next Save relies on.
+            resolved_path = realpath(abspath(session_path))
+            self.session.session_file = resolved_path
 
             # Load the cues
             for cues_dict in session_dict.get("cues", {}):
@@ -295,14 +339,26 @@ class Application(metaclass=Singleton):
                         ).format(name)
                     )
 
-            if migrated:
+            if migrated and is_legacy_session_file(resolved_path):
+                # Save never writes back to an upstream .lsp file (it
+                # asks for a new .lspe one), so the original is safe
+                # as it is and a backup copy would only be clutter.
+                logger.warning(
+                    translate(
+                        "ApplicationWarning",
+                        "Session upgraded from an older version. Saving "
+                        "writes a new .lspe file; the original .lsp file "
+                        "is not changed.",
+                    )
+                )
+            elif migrated:
                 # Never rewrite the file during load: a cue that failed
                 # to load above would be dropped from it, and a
                 # read-only location would fail the whole load. The
                 # upgrade is written by the user's next save; keep a
                 # copy of the original for that, best effort.
                 try:
-                    backup = basename(backup_session_file(session_path))
+                    backup = basename(backup_session_file(resolved_path))
                 except OSError:
                     logger.exception(
                         translate(

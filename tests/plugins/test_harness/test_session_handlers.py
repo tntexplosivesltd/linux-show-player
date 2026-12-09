@@ -28,6 +28,8 @@ main thread makes ``has_session=True`` mean the load fully finished.
 
 from types import SimpleNamespace
 
+import pytest
+
 from lisp.plugins.test_harness import handlers
 from lisp.plugins.test_harness.dispatcher import Dispatcher
 
@@ -76,3 +78,60 @@ def test_session_info_without_session(monkeypatch):
     resp = _call(_dispatcher(app), "session.info")
 
     assert resp["result"] == {"has_session": False}
+
+
+def _file_app(monkeypatch):
+    """An app whose save/load record the path instead of touching disk."""
+    monkeypatch.setattr(
+        handlers, "invoke_on_main_thread", lambda fn, timeout=10.0: fn()
+    )
+    calls = []
+    app = SimpleNamespace(
+        session=SimpleNamespace(session_file=""),
+        layout=SimpleNamespace(),
+        _Application__save_to_file=lambda p: calls.append(("save", p)),
+        _Application__load_from_file=lambda p: calls.append(("load", p)),
+    )
+    return app, calls
+
+
+@pytest.mark.parametrize("path", ["/s/a.lspe", "/s/a.LSPE"])
+def test_session_save_writes_lspe(monkeypatch, path):
+    app, calls = _file_app(monkeypatch)
+
+    resp = _call(_dispatcher(app), "session.save", {"path": path})
+
+    assert resp["result"] == {"ok": True}
+    assert calls == [("save", path)]
+
+
+@pytest.mark.parametrize("path", ["/s/a.lsp", "/s/a.LSP", "/s/a"])
+def test_session_save_refuses_upstream_lsp(monkeypatch, path):
+    # The fork never writes .lsp, so the official LiSP never opens a
+    # show with cues it doesn't know.
+    app, calls = _file_app(monkeypatch)
+
+    resp = _call(_dispatcher(app), "session.save", {"path": path})
+
+    assert "error" in resp
+    assert ".lspe" in resp["error"]["message"]
+    assert calls == []
+
+
+def test_session_load_accepts_both_extensions(monkeypatch):
+    app, calls = _file_app(monkeypatch)
+    d = _dispatcher(app)
+
+    paths = ["/s/a.lspe", "/s/b.lsp", "/s/c.LSPE", "/s/d.LSP"]
+    for path in paths:
+        assert _call(d, "session.load", {"path": path})["result"]
+    assert calls == [("load", path) for path in paths]
+
+
+def test_session_load_refuses_other_files(monkeypatch):
+    app, calls = _file_app(monkeypatch)
+
+    resp = _call(_dispatcher(app), "session.load", {"path": "/s/a.json"})
+
+    assert "error" in resp
+    assert calls == []

@@ -1,6 +1,14 @@
 <?xml version="1.0"?>
 <mime-info xmlns='http://www.freedesktop.org/standards/shared-mime-info'>
-	<mime-type type="application/x-linuxshowplayer">  
+	<!-- Shows saved by Linux Show Player Extended. -->
+	<mime-type type="application/x-linuxshowplayer-extended">
+		<sub-class-of type="application/json"/>
+		<comment>Linux Show Player Extended session file</comment>
+		<icon name="application-x-linuxshowplayer"/>
+		<glob pattern="*.lspe"/>
+	</mime-type>
+	<!-- Upstream Linux Show Player shows: the fork opens them, never writes them. -->
+	<mime-type type="application/x-linuxshowplayer">
 		<sub-class-of type="application/json"/>
 		<comment>Linux Show Player session file</comment>
 		<glob pattern="*.lsp"/>

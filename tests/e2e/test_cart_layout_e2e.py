@@ -26,7 +26,7 @@ from tests.e2e.helpers import (  # noqa: E402
     setup_with_tones,
 )
 
-SAVE_PATH = "/tmp/lisp_cart_layout_e2e.lsp"
+SAVE_PATH = "/tmp/lisp_cart_layout_e2e.lspe"
 
 
 # ── Poll helpers ───────────────────────────────────────────────

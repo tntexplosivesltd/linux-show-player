@@ -87,7 +87,7 @@ def _create_empty_session(layout="ListLayout"):
         "session": {"layout_type": layout},
         "cues": [],
     }
-    fd, path = tempfile.mkstemp(suffix=".lsp")
+    fd, path = tempfile.mkstemp(suffix=".lspe")
     with os.fdopen(fd, "w") as f:
         json.dump(session, f)
     return path
@@ -112,7 +112,7 @@ def start_lisp(
     given path.  Use this when a test needs to assert on log
     lines.  ``None`` (default) discards output as before.
 
-    ``session_path`` opens an existing .lsp (e.g. to relaunch against
+    ``session_path`` opens an existing .lspe or .lsp (e.g. to relaunch against
     a saved session) instead of a synthesised empty one; ``layout`` is
     then ignored and the file is left in place.  Restart tests must go
     through here rather than spawning LiSP themselves: the harness
