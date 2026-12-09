@@ -12,8 +12,8 @@ Generated 2026-07-06 from a 3-agent QA / security / code-review panel run over a
 | Critical | 1 |
 | High | 36 |
 | Medium | 80 |
-| Low | 114 |
-| **Total** | **231** |
+| Low | 115 |
+| **Total** | **232** |
 
 _Also: 8 finding(s) already fixed on master, 1 not-applicable — see appendix._
 
@@ -377,7 +377,7 @@ _Also: 8 finding(s) already fixed on master, 1 not-applicable — see appendix._
   `PlaybackMonitorWindow.closeEvent`, `mousePressEvent` (swap) and `_toggle_always_on_top` each call `self._config.write()` (`JSONFileConfiguration.write`: `open(user_path, "w")` + `json.dump`) with no try/except. They run from Qt virtuals/slots; LiSP has no `sys.excepthook`, and on PyQt >= 5.5 an uncaught exception there aborts the process. Trigger: a full disk or unwritable `~/.config/LinuxShowPlayer/` (e.g. a file left root-owned) — closing or clicking the monitor during a show kills LiSP; on ENOSPC the truncating open also empties the plugin's JSON. Predates PR #36, which guarded only its own writes (`PlaybackMonitor._remember_open`, `VideoMonitorWindow._remember`); found when PR #36's unwritable-config test closed the window.  
   _Fix:_ Wrap the three writes in `try/except Exception: logger.exception(...)` as `MainWindow.__persistWindowState` does. Test: an unwritable config (`write` raises `OSError`) — `window.close()`, a click and the always-on-top toggle must not raise; then drop the `config.write = lambda: None` teardown workaround in `tests/plugins/playback_monitor/test_reopen.py`.  
 
-## Low (114)
+## Low (115)
 
 - [ ] **L1** · `tests/plugins/list_layout/test_volume_indicator.py:41` · _00bc9852 (qa)_ — **No explicit test for negative-finite linear volume input**  
   _format_db_text/linear_to_db correctly funnels any linear value <= MIN_VOLUME (including negative, finite values) to MIN_VOLUME_DB without raising (math.log10 domain error is avoided because the `value > MIN_VOLUME` guard short-circuits first), but the added test suite (tests/plugins/list_layout/test_volume_indicator.…  
@@ -721,6 +721,9 @@ _Also: 8 finding(s) already fixed on master, 1 not-applicable — see appendix._
 - [ ] **L114** · `qdigitalmeter/scales.py` (`IECScale.scale`, external package) · _found 2026-11-30 (while checking L113)_ — **IEC scale is discontinuous and non-monotonic at -60 and -50 dB**  
   The -60…-50 dB segment is `(value + 60.0) * 0.50 + 5`; the meterbridge original it was adapted from uses `+ 2.5`. So the meter maps -60.01 dB → 2.5 % but -60 dB → 5 %, and -50.01 dB → 10 % but -50 dB → 7.5 % (the bar drops as the level rises). Only affects very quiet signals.  
   _Fix:_ Use `+ 2.5` for that segment (in a LiSP `IECScale` subclass passed to `QDigitalMeter(scale=...)`, or upstream). Test: `scale()` is continuous at every segment boundary and monotonic over -80…+5 dB.
+- [ ] **L115** · `tests/e2e/test_command_cue_e2e.py` (tests 1, 3, 4) · _found 2026-12-09 (PR #40 Docker E2E)_ — **The command-cue E2E can see the cue's starting Stop state and pass the wait before the cue has run**  
+  Each test calls `cue.execute` (asynchronous) and then `wait_state(cue_id, "Stop")`. A new cue is already in Stop, so under load the wait can return at once, before the start worker sets Running; the next `cue_state` read then gets Running and the "state is Stop (not Error)" check fails. Failed twice in a row in the Docker run for PR #40 (host load average about 8; test 1, then tests 1 and 3); passed 3 of 3 on an isolated host run and in the earlier full run. Test-only: LiSP's command cue behaves correctly.  
+  _Fix:_ Subscribe to the cue's `started` (or `end`/`error`) signal before `cue.execute` and `signals.wait_for` it, or wait for Running first and then for Stop/Error. Test: add a short sleep in `CommandCue.__start__` and the checks still pass.
 
 ---
 
